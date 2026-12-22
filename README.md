@@ -2,7 +2,7 @@
 
 A role-isolated factory gate operating system that resolves inbound ASN exceptions on a strict 45-minute escalation ladder before trucks accrue detention or production lines stop.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-LIVE__DEMO__URL-0071E3?style=flat-square)](LIVE_DEMO_URL)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-https://gateflow-45uf.onrender.com-0071E3?style=flat-square)](https://gateflow-45uf.onrender.com)
 [Live Demo](#60-second-interactive-walkthrough) | [Architecture](#system-architecture) | [Deployment Guide](./DEPLOY.md)
 
 ---
