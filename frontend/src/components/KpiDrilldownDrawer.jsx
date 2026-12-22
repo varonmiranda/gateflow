@@ -6,32 +6,59 @@ import { humanizeErrorType } from '../utils/format';
 function MiniTrendChart({ points = [], label = 'Trend' }) {
   if (!points.length) return null;
   const w = 440;
-  const h = 92;
+  const h = 96;
   const padL = 12;
   const padR = 12;
-  const padT = 10;
-  const padB = 20;
+  const padT = 12;
+  const padB = 22;
   const inW = w - padL - padR;
   const inH = h - padT - padB;
   const vals = points.map((p) => Number(p.value || 0));
   const minV = Math.min(...vals, 0);
   const maxV = Math.max(...vals, 100);
   const span = Math.max(1, maxV - minV);
-  const coords = points
-    .map((p, i) => {
-      const x = padL + (points.length > 1 ? (i / (points.length - 1)) * inW : inW / 2);
-      const y = padT + inH - ((Number(p.value || 0) - minV) / span) * inH;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
+  const pts = points.map((p, i) => ({
+    x: padL + (points.length > 1 ? (i / (points.length - 1)) * inW : inW / 2),
+    y: padT + inH - ((Number(p.value || 0) - minV) / span) * inH,
+    v: Number(p.value || 0),
+    label: p.label,
+  }));
+  const coords = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaPath =
+    pts.length > 1
+      ? `M ${pts[0].x.toFixed(1)},${(padT + inH).toFixed(1)} L ${pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ')} L ${pts[pts.length - 1].x.toFixed(1)},${(padT + inH).toFixed(1)} Z`
+      : '';
+  const gradId = `mini-grad-${label.replace(/[^a-zA-Z0-9]/g, '')}`;
+  const last = pts[pts.length - 1];
   return (
     <div className="gf-subcard p-3.5">
-      <div className="mb-1.5 text-[11.5px] font-medium" style={{ color: 'var(--text-muted)' }}>
-        {label}
+      <div className="mb-1.5 flex items-center justify-between">
+        <span className="text-[11.5px] font-medium" style={{ color: 'var(--text-muted)' }}>
+          {label}
+        </span>
+        {last && (
+          <span className="mono-num text-[11.5px] font-semibold" style={{ color: 'var(--apple-blue)' }}>
+            {last.v.toFixed(1)}%
+          </span>
+        )}
       </div>
-      <svg viewBox={`0 0 ${w} ${h}`} className="h-[88px] w-full">
+      <svg viewBox={`0 0 ${w} ${h}`} className="h-[92px] w-full">
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--apple-blue)" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="var(--apple-blue)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <line x1={padL} y1={padT + inH * 0.5} x2={w - padR} y2={padT + inH * 0.5} stroke="var(--chart-grid)" strokeDasharray="3 4" strokeWidth="1" />
         <line x1={padL} y1={padT + inH} x2={w - padR} y2={padT + inH} stroke="var(--chart-grid)" strokeWidth="1" />
+        {areaPath && <path d={areaPath} fill={`url(#${gradId})`} />}
         <polyline fill="none" stroke="var(--apple-blue)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" points={coords} />
+        {last && (
+          <g>
+            <circle cx={last.x} cy={last.y} r="6" fill="var(--apple-blue)" opacity="0.2" />
+            <circle cx={last.x} cy={last.y} r="3" fill="var(--apple-blue)" stroke="var(--bg-surface)" strokeWidth="1.5" />
+          </g>
+        )}
         <text x={padL} y={h - 4} fill="var(--text-muted)" fontSize="9.5" fontFamily="JetBrains Mono">
           {points[0]?.label}
         </text>

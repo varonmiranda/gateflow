@@ -4,6 +4,23 @@ export const SPRING_UI = { type: 'spring', bounce: 0, duration: 0.34 };
 export const SPRING_SWITCH = { type: 'spring', bounce: 0.16, duration: 0.28 };
 export const SPRING_DRAWER = { type: 'spring', bounce: 0.04, duration: 0.34 };
 
+export const STAGGER_CONTAINER = {
+  hidden: { opacity: 1 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.045, delayChildren: 0.02 },
+  },
+};
+
+export const STAGGER_ITEM = {
+  hidden: { opacity: 0, y: 10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', bounce: 0, duration: 0.36 },
+  },
+};
+
 /**
  * Apple-style sliding segmented control with shared-element layoutId pill.
  */

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowRight,
+  ArrowUpRight,
   Bell,
   CheckCircle2,
   ChevronRight,
@@ -13,7 +14,7 @@ import {
 import { api } from '../api';
 import { CountdownTimer } from './CountdownTimer';
 import { DecisionSimulator } from './DecisionSimulator';
-import { SpringToggle, SegmentedControl, SPRING_UI } from './MotionPrimitives';
+import { SpringToggle, SegmentedControl, SPRING_UI, STAGGER_CONTAINER, STAGGER_ITEM } from './MotionPrimitives';
 import { TermTooltip } from './TermTooltip';
 import { humanizeErrorType, humanizeShift } from '../utils/format';
 
@@ -341,53 +342,56 @@ export function BuyerWorkspace({ data, tab, onRefresh, onOpenDrilldown }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <button
+      <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <motion.button
+          variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('line_stop_risk')}
-          className="gf-card group flex flex-col justify-between p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
+          className="gf-card-interactive group flex flex-col justify-between p-4 text-left"
         >
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>My Active Tier 1 Decisions</span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-70 transition-opacity group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View details <ChevronRight className="h-3.5 w-3.5" />
+              View details <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="kpi-num mt-1.5 text-[24px] font-semibold" style={{ color: 'var(--text-primary)' }}>
             {(data.my_decisions || []).length}
           </div>
-        </button>
-        <button
+        </motion.button>
+        <motion.button
+          variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('cleanup_debt')}
-          className="gf-card group flex flex-col justify-between p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
+          className="gf-card-interactive group flex flex-col justify-between p-4 text-left"
         >
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Open Cleanup Debt</span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-70 transition-opacity group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View details <ChevronRight className="h-3.5 w-3.5" />
+              View details <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="kpi-num mt-1.5 text-[24px] font-semibold" style={{ color: 'var(--err-text)' }}>
             {(data.cleanup_debt || []).filter((d) => d.status === 'OPEN').length}
           </div>
-        </button>
-        <button
+        </motion.button>
+        <motion.button
+          variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('line_stop_risk')}
-          className="gf-card group flex flex-col justify-between p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
+          className="gf-card-interactive group flex flex-col justify-between p-4 text-left"
         >
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Pre-Gate Schedule Gaps</span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-70 transition-opacity group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View details <ChevronRight className="h-3.5 w-3.5" />
+              View details <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="kpi-num mt-1.5 text-[24px] font-semibold" style={{ color: 'var(--warn-text)' }}>
             {(data.pre_gate_gaps || []).length}
           </div>
-        </button>
-      </div>
+        </motion.button>
+      </motion.div>
       {msg && (
         <div className={`gf-card px-4 py-3 text-[13px] font-medium ${msg.tone === 'ok' ? 'pill-ok' : msg.tone === 'warn' ? 'pill-warn' : 'pill-err'}`}>
           {msg.text}
@@ -686,53 +690,56 @@ export function MrpcWorkspace({ data, tab, onRefresh, onOpenDrilldown }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <button
+      <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <motion.button
+          variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('line_stop_risk')}
-          className="gf-card group p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
+          className="gf-card-interactive group p-4 text-left"
         >
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Line-Stop Risk (&lt; 1.5 DOH)</span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View details <ChevronRight className="h-3.5 w-3.5" />
+              View details <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="kpi-num mt-1.5 text-[24px] font-semibold" style={{ color: 'var(--err-text)' }}>
             {(data.line_stop_radar || []).length} parts
           </div>
-        </button>
-        <button
+        </motion.button>
+        <motion.button
+          variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('master_data_gaps')}
-          className="gf-card group p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
+          className="gf-card-interactive group p-4 text-left"
         >
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Master Data Hygiene Debt</span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View details <ChevronRight className="h-3.5 w-3.5" />
+              View details <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="kpi-num mt-1.5 text-[24px] font-semibold" style={{ color: 'var(--warn-text)' }}>
             {data.master_data_gaps_count ?? 0}
           </div>
-        </button>
-        <button
+        </motion.button>
+        <motion.button
+          variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('agent_failsafe')}
-          className="gf-card group p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
+          className="gf-card-interactive group p-4 text-left"
         >
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Agent Interventions</span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View details <ChevronRight className="h-3.5 w-3.5" />
+              View details <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="kpi-num mt-1.5 text-[24px] font-semibold" style={{ color: 'var(--apple-blue)' }}>
             {data.agent_interventions_count ?? 0}
           </div>
-        </button>
-      </div>
+        </motion.button>
+      </motion.div>
       {msg && <div className={`gf-card px-4 py-3 text-[13px] font-medium ${msg.tone === 'ok' ? 'pill-ok' : 'pill-warn'}`}>{msg.text}</div>}
       <AnimatePresence mode="popLayout">
         {(data.escalated_decisions || []).length === 0 ? (
@@ -945,38 +952,40 @@ export function LogisticsWorkspace({ data, tab, onRefresh, onOpenDrilldown }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <button
+      <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <motion.button
+          variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('detention_exposure')}
-          className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+          className="gf-card-interactive group p-5 text-left"
         >
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Active Yard Trucks</span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View details <ChevronRight className="h-3.5 w-3.5" />
+              View details <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="kpi-num mt-2 text-[28px] font-semibold" style={{ color: 'var(--text-primary)' }}>{data.telemetry?.active_trucks ?? 0}</div>
-        </button>
-        <button
+        </motion.button>
+        <motion.button
+          variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('detention_exposure')}
-          className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+          className="gf-card-interactive group p-5 text-left"
         >
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Live Detention ($180/hr after 30m)</span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View details <ChevronRight className="h-3.5 w-3.5" />
+              View details <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="kpi-num mt-2 text-[28px] font-semibold" style={{ color: 'var(--err-text)' }}>${(data.telemetry?.total_detention_usd ?? 0).toLocaleString()}</div>
-        </button>
-        <div className="gf-card p-5">
+        </motion.button>
+        <motion.div variants={STAGGER_ITEM} className="gf-card p-5">
           <div className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Configured Hold Zone</div>
           <div className="mono-num mt-2 text-[20px] font-semibold" style={{ color: 'var(--text-primary)' }}>{data.telemetry?.quarantine_loc || 'SLOC-Q001'}</div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {msg && <div className="gf-card pill-ok px-4 py-3 text-[13px] font-medium">{msg.text}</div>}
 
@@ -1111,68 +1120,72 @@ export function ScHeadWorkspace({ data, tab, onRefresh, onOpenConnector, onOpenD
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <button
+      <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <motion.button
+          variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('line_stop_risk')}
-          className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+          className="gf-card-interactive group p-5 text-left"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Line-Stop Risk (&lt; 1.5 DOH)</span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View details <ChevronRight className="h-3.5 w-3.5" />
+              View <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: 'var(--err-text)' }}>
             {data.line_stop_risk_count ?? 0} <span className="text-[13px] font-normal" style={{ color: 'var(--text-muted)' }}>parts</span>
           </div>
-        </button>
-        <button
+        </motion.button>
+        <motion.button
+          variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('detention_exposure')}
-          className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+          className="gf-card-interactive group p-5 text-left"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Detention Exposure</span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View details <ChevronRight className="h-3.5 w-3.5" />
+              View <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: 'var(--warn-text)' }}>
             ${(data.detention_exposure_usd ?? 0).toLocaleString()}
           </div>
-        </button>
-        <button
+        </motion.button>
+        <motion.button
+          variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('agent_failsafe')}
-          className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+          className="gf-card-interactive group p-5 text-left"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Agent Interventions</span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View details <ChevronRight className="h-3.5 w-3.5" />
+              View <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: 'var(--apple-blue)' }}>
             {data.agent_interventions_count ?? 0}
           </div>
-        </button>
-        <button
+        </motion.button>
+        <motion.button
+          variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('master_data_gaps')}
-          className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+          className="gf-card-interactive group p-5 text-left"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Master Data Gaps</span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View details <ChevronRight className="h-3.5 w-3.5" />
+              View <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: 'var(--warn-text)' }}>
             {data.master_data_gaps_count ?? 0}
           </div>
-        </button>
-      </div>
+        </motion.button>
+      </motion.div>
       <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
@@ -1293,16 +1306,17 @@ export function PlantHeadWorkspace({ data, tab, days, onChangeDays, onOpenDrilld
       return 'procurement';
     };
     return (
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {(data.department_attribution || []).map((d) => {
           const pct = (d.minutes / totalDeptMins) * 100;
           const deptScope = d.scope || scopeFallback(d.department);
           return (
-            <button
+            <motion.button
+              variants={STAGGER_ITEM}
               key={d.department}
               type="button"
               onClick={() => onOpenDrilldown?.('department', deptScope)}
-              className="gf-card group flex flex-col justify-between p-6 text-left transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.99]"
+              className="gf-card-interactive group flex flex-col justify-between p-6 text-left"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
@@ -1325,7 +1339,7 @@ export function PlantHeadWorkspace({ data, tab, days, onChangeDays, onOpenDrilld
                 </div>
 
                 <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-segmented)' }}>
-                  <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: 'var(--apple-blue)' }} />
+                  <div className="h-full rounded-full" style={{ width: `${pct}%`, background: 'linear-gradient(90deg, var(--apple-blue), #34C759)' }} />
                 </div>
 
                 {Array.isArray(d.metrics) && d.metrics.length > 0 && (
@@ -1346,26 +1360,34 @@ export function PlantHeadWorkspace({ data, tab, days, onChangeDays, onOpenDrilld
                 <span>Open Department Deep-Dive</span>
                 <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </div>
-            </button>
+            </motion.button>
           );
         })}
-      </div>
+      </motion.div>
     );
   }
 
-  // Long-horizon FPY SVG trend
+  // Long-horizon FPY SVG trend with area gradient & endpoint highlight
   const w = 960;
-  const h = 220;
-  const pad = 34;
-  const inW = w - pad * 2;
-  const inH = h - 46;
-  const pts = series
-    .map((pt, i) => {
-      const x = pad + (series.length > 1 ? (i / (series.length - 1)) * inW : inW / 2);
-      const y = 16 + inH - (pt.fpy_pct / 100) * inH;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
+  const h = 230;
+  const padL = 40;
+  const padR = 20;
+  const padT = 18;
+  const padB = 32;
+  const inW = w - padL - padR;
+  const inH = h - padT - padB;
+  const computed = series.map((pt, i) => ({
+    x: padL + (series.length > 1 ? (i / (series.length - 1)) * inW : inW / 2),
+    y: padT + inH - (Number(pt.fpy_pct || 0) / 100) * inH,
+    fpy: Number(pt.fpy_pct || 0),
+    label: pt.label,
+  }));
+  const pts = computed.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaPath =
+    computed.length > 1
+      ? `M ${computed[0].x.toFixed(1)},${(padT + inH).toFixed(1)} L ${computed.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ')} L ${computed[computed.length - 1].x.toFixed(1)},${(padT + inH).toFixed(1)} Z`
+      : '';
+  const lastPt = computed[computed.length - 1];
   const step = Math.max(1, Math.ceil(series.length / 10));
 
   return (
@@ -1386,34 +1408,35 @@ export function PlantHeadWorkspace({ data, tab, days, onChangeDays, onOpenDrilld
           </TermTooltip>
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {[
           { label: 'Line-Stop Risk (< 1.5 DOH)', value: `${m.line_stop_risk_count ?? 0} parts`, tone: 'var(--err-text)', kpi: 'line_stop_risk' },
           { label: 'Total Detention Exposure', value: `$${(m.total_detention_exposure_usd ?? 0).toLocaleString()}`, tone: 'var(--warn-text)', kpi: 'detention_exposure' },
           { label: 'Agent Failsafe Rate', value: `${(m.agent_failsafe_rate_pct ?? 0).toFixed(1)}%`, tone: 'var(--apple-blue)', kpi: 'agent_failsafe' },
           { label: 'First-Pass Yield', value: `${(m.first_pass_yield_pct ?? 0).toFixed(1)}%`, tone: 'var(--ok-text)', kpi: 'line_stop_risk' },
         ].map((c) => (
-          <button
+          <motion.button
+            variants={STAGGER_ITEM}
             key={c.label}
             type="button"
             onClick={() => onOpenDrilldown?.(c.kpi)}
-            className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.99]"
+            className="gf-card-interactive group p-5 text-left"
           >
             <div className="flex items-center justify-between gap-1">
               <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>{c.label}</span>
               <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-                View <ChevronRight className="h-3.5 w-3.5" />
+                View <ArrowUpRight className="h-3.5 w-3.5" />
               </span>
             </div>
             <div className="kpi-num mt-2 text-[28px] font-semibold" style={{ color: c.tone }}>{c.value}</div>
-          </button>
+          </motion.button>
         ))}
-      </div>
+      </motion.div>
 
       <section className="gf-card p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-[15px] font-semibold" style={{ color: 'var(--text-primary)' }}>Long-Horizon First-Pass Yield Trend</h2>
+            <h2 className="display-title text-[15.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>Long-Horizon First-Pass Yield Trend</h2>
             <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Read-only executive rollup ({data.granularity} buckets)</p>
           </div>
           <SegmentedControl
@@ -1432,22 +1455,34 @@ export function PlantHeadWorkspace({ data, tab, days, onChangeDays, onOpenDrilld
             ]}
           />
         </div>
-        <svg viewBox={`0 0 ${w} ${h}`} className="h-[220px] w-full">
+        <svg viewBox={`0 0 ${w} ${h}`} className="h-[225px] w-full">
+          <defs>
+            <linearGradient id="plant-head-area-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--ok-solid)" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="var(--ok-solid)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
           {[0, 25, 50, 75, 100].map((pct) => {
-            const y = 16 + inH - (pct / 100) * inH;
+            const y = padT + inH - (pct / 100) * inH;
             return (
               <g key={pct}>
-                <line x1={pad} y1={y} x2={w - pad} y2={y} stroke="var(--chart-grid)" strokeWidth="1" />
-                <text x={pad - 8} y={y + 4} fill="var(--chart-tick)" fontSize="10" fontFamily="JetBrains Mono" textAnchor="end">{pct}%</text>
+                <line x1={padL} y1={y} x2={w - padR} y2={y} stroke="var(--chart-grid)" strokeWidth="1" strokeDasharray={pct === 0 ? undefined : '3 4'} />
+                <text x={padL - 8} y={y + 3.5} fill="var(--chart-tick)" fontSize="10" fontFamily="JetBrains Mono" textAnchor="end">{pct}%</text>
               </g>
             );
           })}
+          {areaPath && <path d={areaPath} fill="url(#plant-head-area-grad)" />}
           {pts && <polyline fill="none" stroke="var(--ok-solid)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" points={pts} />}
-          {series.map((pt, i) => {
-            if (i % step !== 0 && i !== series.length - 1) return null;
-            const x = pad + (series.length > 1 ? (i / (series.length - 1)) * inW : inW / 2);
+          {lastPt && (
+            <g>
+              <circle cx={lastPt.x} cy={lastPt.y} r="6.5" fill="var(--ok-solid)" opacity="0.22" />
+              <circle cx={lastPt.x} cy={lastPt.y} r="3.4" fill="var(--ok-solid)" stroke="var(--bg-surface)" strokeWidth="1.6" />
+            </g>
+          )}
+          {computed.map((pt, i) => {
+            if (i % step !== 0 && i !== computed.length - 1) return null;
             return (
-              <text key={pt.label + i} x={x} y={h - 6} fill="var(--chart-tick)" fontSize="10" fontFamily="JetBrains Mono" textAnchor="middle">{pt.label}</text>
+              <text key={pt.label + i} x={pt.x} y={h - 8} fill="var(--chart-tick)" fontSize="10" fontFamily="JetBrains Mono" textAnchor="middle">{pt.label}</text>
             );
           })}
         </svg>

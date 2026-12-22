@@ -288,11 +288,20 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex h-screen w-screen overflow-hidden" style={{ backgroundColor: 'var(--bg-canvas)' }}>
+      <div className="gf-ambient-workspace flex h-screen w-screen overflow-hidden">
         {/* Frosted Role-Isolated Sidebar */}
         <aside className="gf-sidebar flex w-[252px] shrink-0 flex-col">
           <div className="flex h-14 shrink-0 items-center justify-between border-b px-4" style={{ borderColor: 'var(--hairline)' }}>
             <div className="flex items-center gap-2">
+              <span
+                className="flex h-6 w-6 items-center justify-center rounded-[7px] text-[11px] font-bold text-white"
+                style={{
+                  background: 'linear-gradient(180deg, #1E8FFF 0%, #0066CC 100%)',
+                  boxShadow: '0 2px 6px rgba(0, 113, 227, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+                }}
+              >
+                G
+              </span>
               <span className="display-title text-[16px] font-semibold" style={{ color: 'var(--text-primary)' }}>
                 GateFlow
               </span>
@@ -403,10 +412,14 @@ export default function App() {
                   type="button"
                   disabled={simBusy}
                   onClick={handleSimulate15m}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-colors hover:bg-[var(--bg-hover)] active:scale-[0.97] disabled:opacity-50"
-                  style={{ backgroundColor: 'var(--bg-segmented)', color: 'var(--text-secondary)' }}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-medium transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.97] disabled:opacity-50"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                    boxShadow: 'var(--card-shadow-sm)',
+                  }}
                 >
-                  <Clock className="h-3.5 w-3.5" />
+                  <Clock className="h-3.5 w-3.5" style={{ color: 'var(--apple-blue)' }} />
                   <span>{simBusy ? 'Advancing…' : 'Simulate +15m'}</span>
                 </button>
               </header>

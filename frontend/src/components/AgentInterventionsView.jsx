@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, ShieldAlert, ChevronRight } from 'lucide-react';
 import { TermTooltip } from './TermTooltip';
-import { SegmentedControl, SPRING_DRAWER } from './MotionPrimitives';
+import { SegmentedControl, SPRING_DRAWER, STAGGER_CONTAINER, STAGGER_ITEM } from './MotionPrimitives';
 import { humanizeErrorType } from '../utils/format';
 
 const PATH_LABELS = {
@@ -29,14 +29,14 @@ export function AgentInterventionsView({ data }) {
   return (
     <div className="flex flex-col gap-5">
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {[
           { label: 'Total Agent Interventions', value: kpis.total_interventions ?? 0, sub: 'T+45m failsafe triggers', tone: 'var(--text-primary)' },
           { label: 'Auto-Approved / Quarantined', value: `${kpis.auto_approved ?? 0} / ${kpis.auto_quarantined ?? 0}`, sub: `${kpis.hard_rejected ?? 0} hard rejected`, tone: 'var(--apple-blue)' },
           { label: 'Line-Stops Prevented', value: kpis.line_stops_prevented ?? 0, sub: 'Parts below 1.5 DOH', tone: 'var(--ok-text)' },
           { label: 'Avg Response Breach', value: `${(kpis.avg_response_breach_mins ?? 0).toFixed(0)}m`, sub: '3 × 15m missed windows', tone: 'var(--err-text)' },
         ].map((c) => (
-          <div key={c.label} className="gf-card p-5">
+          <motion.div variants={STAGGER_ITEM} key={c.label} className="gf-card p-5">
             <div className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>
               {c.label}
             </div>
@@ -46,9 +46,9 @@ export function AgentInterventionsView({ data }) {
             <div className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
               {c.sub}
             </div>
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
       {/* Filterable Ledger Table */}
       <section className="gf-card overflow-hidden">

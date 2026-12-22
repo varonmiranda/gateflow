@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { api } from '../api';
-import { SegmentedControl, SPRING_DRAWER } from './MotionPrimitives';
+import { SegmentedControl, SPRING_DRAWER, STAGGER_CONTAINER, STAGGER_ITEM } from './MotionPrimitives';
 import { TermTooltip } from './TermTooltip';
 
 const TIMEFRAMES = [
@@ -15,52 +15,136 @@ const TIMEFRAMES = [
 ];
 
 function TrendChart({ series = [], title = 'Performance Trend', granularity = 'DAILY' }) {
+  const [hoverIdx, setHoverIdx] = useState(null);
   const w = 960;
-  const h = 210;
-  const pad = 34;
-  const inW = w - pad * 2;
-  const inH = h - 46;
-  const pts = series
-    .map((pt, i) => {
-      const x = pad + (series.length > 1 ? (i / (series.length - 1)) * inW : inW / 2);
-      const y = 16 + inH - (Number(pt.fpy_pct || 0) / 100) * inH;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
+  const h = 230;
+  const padL = 40;
+  const padR = 20;
+  const padT = 18;
+  const padB = 32;
+  const inW = w - padL - padR;
+  const inH = h - padT - padB;
+  const computed = series.map((pt, i) => ({
+    x: padL + (series.length > 1 ? (i / (series.length - 1)) * inW : inW / 2),
+    y: padT + inH - (Number(pt.fpy_pct || 0) / 100) * inH,
+    fpy: Number(pt.fpy_pct || 0),
+    label: pt.label,
+  }));
+  const pts = computed.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaPath =
+    computed.length > 1
+      ? `M ${computed[0].x.toFixed(1)},${(padT + inH).toFixed(1)} L ${computed.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ')} L ${computed[computed.length - 1].x.toFixed(1)},${(padT + inH).toFixed(1)} Z`
+      : '';
   const step = Math.max(1, Math.ceil(series.length / 10));
+  const last = computed[computed.length - 1];
+  const avgFpy = computed.length ? (computed.reduce((a, b) => a + b.fpy, 0) / computed.length).toFixed(1) : '0.0';
+  const active = hoverIdx !== null && computed[hoverIdx] ? computed[hoverIdx] : null;
+  const gradId = `area-grad-${title.replace(/[^a-zA-Z0-9]/g, '')}`;
 
   return (
-    <section className="gf-card p-6">
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <motion.section
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
+      className="gf-card p-6"
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-[15px] font-semibold" style={{ color: 'var(--text-primary)' }}>{title}</h3>
-          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-            First-pass yield across {granularity.toLowerCase()} buckets
+          <h3 className="display-title text-[15.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>{title}</h3>
+          <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
+            First-pass yield across {granularity.toLowerCase()} buckets · Hover chart to inspect points
           </p>
         </div>
+        <div className="flex items-center gap-2">
+          <span className="pill-neutral mono-num rounded-full px-2.5 py-0.5 text-[11px] font-medium">
+            Avg {avgFpy}%
+          </span>
+          {last && (
+            <span className="pill-ok mono-num rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+              Latest {last.fpy.toFixed(1)}%
+            </span>
+          )}
+        </div>
       </div>
-      <svg viewBox={`0 0 ${w} ${h}`} className="h-[200px] w-full">
-        {[0, 25, 50, 75, 100].map((pct) => {
-          const y = 16 + inH - (pct / 100) * inH;
-          return (
-            <g key={pct}>
-              <line x1={pad} y1={y} x2={w - pad} y2={y} stroke="var(--chart-grid)" strokeWidth="1" />
-              <text x={pad - 8} y={y + 4} fill="var(--chart-tick)" fontSize="10" fontFamily="JetBrains Mono" textAnchor="end">{pct}%</text>
+
+      <div className="relative">
+        {active && (
+          <div
+            className="pointer-events-none absolute top-1 z-10 rounded-[10px] px-3 py-1.5 text-[12px]"
+            style={{
+              left: `${Math.min(82, Math.max(4, (active.x / w) * 100 - 5))}%`,
+              backgroundColor: 'var(--chart-tooltip-bg)',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
+              boxShadow: 'var(--tip-shadow)',
+            }}
+          >
+            <div className="mono-num text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{active.label}</div>
+            <div className="mono-num font-semibold" style={{ color: 'var(--ok-text)' }}>{active.fpy.toFixed(1)}% FPY</div>
+          </div>
+        )}
+        <svg viewBox={`0 0 ${w} ${h}`} className="h-[220px] w-full" onMouseLeave={() => setHoverIdx(null)}>
+          <defs>
+            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--ok-solid)" stopOpacity="0.24" />
+              <stop offset="85%" stopColor="var(--ok-solid)" stopOpacity="0.02" />
+              <stop offset="100%" stopColor="var(--ok-solid)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {[0, 25, 50, 75, 100].map((pct) => {
+            const y = padT + inH - (pct / 100) * inH;
+            return (
+              <g key={pct}>
+                <line
+                  x1={padL}
+                  y1={y}
+                  x2={w - padR}
+                  y2={y}
+                  stroke="var(--chart-grid)"
+                  strokeWidth="1"
+                  strokeDasharray={pct === 0 ? undefined : '3 4'}
+                />
+                <text x={padL - 8} y={y + 3.5} fill="var(--chart-tick)" fontSize="10" fontFamily="JetBrains Mono" textAnchor="end">{pct}%</text>
+              </g>
+            );
+          })}
+          {areaPath && <path d={areaPath} fill={`url(#${gradId})`} />}
+          {pts && <polyline fill="none" stroke="var(--ok-solid)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" points={pts} />}
+          {active && (
+            <g>
+              <line x1={active.x} y1={padT} x2={active.x} y2={padT + inH} stroke="var(--hairline-strong)" strokeDasharray="3 3" strokeWidth="1" />
+              <circle cx={active.x} cy={active.y} r="7" fill="var(--ok-solid)" opacity="0.22" />
+              <circle cx={active.x} cy={active.y} r="3.6" fill="var(--ok-solid)" stroke="var(--bg-surface)" strokeWidth="1.8" />
             </g>
-          );
-        })}
-        {pts && <polyline fill="none" stroke="var(--ok-solid)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" points={pts} />}
-        {series.map((pt, i) => {
-          if (i % step !== 0 && i !== series.length - 1) return null;
-          const x = pad + (series.length > 1 ? (i / (series.length - 1)) * inW : inW / 2);
-          return (
-            <text key={pt.label + i} x={x} y={h - 6} fill="var(--chart-tick)" fontSize="10" fontFamily="JetBrains Mono" textAnchor="middle">
-              {pt.label}
-            </text>
-          );
-        })}
-      </svg>
-    </section>
+          )}
+          {!active && last && (
+            <g>
+              <circle cx={last.x} cy={last.y} r="6.5" fill="var(--ok-solid)" opacity="0.2" />
+              <circle cx={last.x} cy={last.y} r="3.2" fill="var(--ok-solid)" stroke="var(--bg-surface)" strokeWidth="1.6" />
+            </g>
+          )}
+          {computed.map((pt, i) => (
+            <rect
+              key={`hit-${i}`}
+              x={pt.x - Math.max(8, inW / Math.max(2, computed.length * 2))}
+              y={padT}
+              width={Math.max(16, inW / Math.max(1, computed.length))}
+              height={inH}
+              fill="transparent"
+              onMouseEnter={() => setHoverIdx(i)}
+            />
+          ))}
+          {computed.map((pt, i) => {
+            if (i % step !== 0 && i !== computed.length - 1) return null;
+            return (
+              <text key={pt.label + i} x={pt.x} y={h - 8} fill="var(--chart-tick)" fontSize="10" fontFamily="JetBrains Mono" textAnchor="middle">
+                {pt.label}
+              </text>
+            );
+          })}
+        </svg>
+      </div>
+    </motion.section>
   );
 }
 
@@ -143,15 +227,15 @@ export function ScopedAnalyticsView({ user, onOpenDrilldown }) {
       {/* DEO Analytics */}
       {user.role === 'DEO' && (
         <>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {(data.kpis || []).map((k) => (
-              <div key={k.label} className="gf-card p-5">
+              <motion.div variants={STAGGER_ITEM} key={k.label} className="gf-card p-5">
                 <div className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>{k.label}</div>
                 <div className="kpi-num mt-2 text-[28px] font-semibold" style={{ color: 'var(--text-primary)' }}>{k.value}</div>
                 <div className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{k.sub}</div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
           <div className="gf-card p-5">
             <h3 className="mb-3 text-[14.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>My Shift Volume</h3>
             <div className="grid grid-cols-3 gap-4">
@@ -170,24 +254,28 @@ export function ScopedAnalyticsView({ user, onOpenDrilldown }) {
       {/* BUYER Analytics */}
       {user.role === 'BUYER' && data.buyer && (
         <>
-          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             {[
               { label: 'My Avg Clearance SLA', val: `${data.buyer.avg_sla_mins}m`, sub: 'Target <= 15m', tone: data.buyer.avg_sla_mins > 15 ? 'var(--err-text)' : 'var(--ok-text)' },
               { label: 'First-Pass Yield', val: `${data.buyer.fpy_pct}%`, sub: data.buyer.purch_group, tone: 'var(--ok-text)' },
               { label: 'Bailout Count / Rate', val: `${data.buyer.bailout_count} (${data.buyer.bailout_rate_pct}%)`, sub: 'Escalated resolutions', tone: 'var(--warn-text)' },
               { label: 'Open Cleanup Debt', val: data.buyer.open_cleanup_debt, sub: 'Click to inspect', tone: 'var(--err-text)', click: () => onOpenDrilldown?.('cleanup_debt') },
             ].map((k) => (
-              <div
+              <motion.div
+                variants={STAGGER_ITEM}
                 key={k.label}
                 onClick={k.click}
-                className={`gf-card p-5 ${k.click ? 'cursor-pointer transition-transform hover:-translate-y-0.5' : ''}`}
+                className={`${k.click ? 'gf-card-interactive group' : 'gf-card'} p-5`}
               >
-                <div className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>{k.label}</div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>{k.label}</div>
+                  {k.click && <ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }} />}
+                </div>
                 <div className="kpi-num mt-2 text-[24px] font-semibold" style={{ color: k.tone }}>{k.val}</div>
                 <div className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{k.sub}</div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
           <section className="gf-card overflow-hidden">
             <div className="border-b px-5 py-3.5" style={{ borderColor: 'var(--hairline)' }}>
               <h3 className="text-[14.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>Top Blocking Suppliers ({data.buyer.purch_group})</h3>
@@ -245,22 +333,26 @@ export function ScopedAnalyticsView({ user, onOpenDrilldown }) {
       {/* MRPC Team Analytics (Clickable Buyers -> Drawer) */}
       {user.role === 'MRPC' && (
         <>
-          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             {(data.kpis || []).map((k) => {
               const isDoh = k.label.includes('DOH');
               return (
-                <div
+                <motion.div
+                  variants={STAGGER_ITEM}
                   key={k.label}
                   onClick={isDoh ? () => onOpenDrilldown?.('line_stop_risk') : undefined}
-                  className={`gf-card p-5 ${isDoh ? 'cursor-pointer transition-transform hover:-translate-y-0.5' : ''}`}
+                  className={`${isDoh ? 'gf-card-interactive group' : 'gf-card'} p-5`}
                 >
-                  <div className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>{k.label}</div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>{k.label}</div>
+                    {isDoh && <ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }} />}
+                  </div>
                   <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: isDoh ? 'var(--err-text)' : 'var(--text-primary)' }}>{k.value}</div>
                   <div className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{k.sub}</div>
-                </div>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
           <section className="gf-card overflow-hidden">
             <div className="border-b px-5 py-3.5" style={{ borderColor: 'var(--hairline)' }}>
               <h3 className="text-[14.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
