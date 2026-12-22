@@ -1,0 +1,51 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gateflow-backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_PATH: /data/gateflow.db
+      PLANT_CODE: ${PLANT_CODE:-PLANT_01}
+      ERP_PROFILE: ${ERP_PROFILE:-SAP_ECC_S4}
+      ERP_WRITE_MODE: ${ERP_WRITE_MODE:-SHADOW}
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-secure-random-string}
+      GATEFLOW_AUTO_APPROVE_LIMIT: ${GATEFLOW_AUTO_APPROVE_LIMIT:-10000}
+      SAP_BASE_URL: ${SAP_BASE_URL:-}
+      SAP_USER: ${SAP_USER:-}
+      SAP_PASSWORD: ${SAP_PASSWORD:-}
+      OUTBOUND_WEBHOOK_URL: ${OUTBOUND_WEBHOOK_URL:-}
+    volumes:
+      - gateflow_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: gateflow-frontend
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  gateflow_data:
+    driver: local

@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: gateflow
+    runtime: docker
+    dockerfilePath: ./Dockerfile.cloud
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PLANT_CODE
+        value: PLANT_01
+      - key: ERP_PROFILE
+        value: SAP_ECC_S4
+      - key: ERP_WRITE_MODE
+        value: SHADOW
+      - key: DEMO_SANDBOX
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /tmp/gateflow.db

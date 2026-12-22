@@ -1,0 +1,10 @@
+# Pinned production dependencies for Python 3.11 (official manylinux wheels)
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+sqlalchemy==2.0.40
+pydantic==2.11.3
+numpy==2.2.4
+scipy==1.15.2
+scikit-learn==1.6.1
+python-multipart==0.0.20
+httpx==0.28.1

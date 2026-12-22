@@ -1,0 +1,105 @@
+{
+  "active_profile": "SAP_ECC_S4",
+  "profiles": {
+    "SAP_ECC_S4": {
+      "profile_id": "SAP_ECC_S4",
+      "display_name": "SAP ECC / S/4HANA",
+      "short_tag": "SAP-MM",
+      "adapter_type": "MOCK_ERP",
+      "commitment_label": "Scheduling Agreement (ME38)",
+      "shipment_label": "ASN / Inbound Delivery",
+      "approver_group_label": "Purchasing Group (T024)",
+      "receipt_label": "GRN (MIGO)",
+      "quarantine_loc": "SLOC-Q001",
+      "webhook_url": "https://ipaas.plant.local/hooks/sap-me38",
+      "buyer_value_cap_usd": 10000.0,
+      "exec_value_cap_usd": 50000.0,
+      "field_mapping": {
+        "doc_number": "EBELN",
+        "item_no": "EBELP",
+        "part_number": "MATNR",
+        "open_qty": "OPEN_QTY",
+        "mrp_demand_qty": "MRP_QTY",
+        "invoiced_qty": "MENGE",
+        "shipment_id": "ASN_NO",
+        "invoice_number": "XBLNR",
+        "truck_number": "TRK_NO"
+      }
+    },
+    "ORACLE_FUSION": {
+      "profile_id": "ORACLE_FUSION",
+      "display_name": "Oracle Fusion Cloud ERP",
+      "short_tag": "ORACLE",
+      "adapter_type": "MOCK_ERP",
+      "commitment_label": "Blanket Purchase Agreement",
+      "shipment_label": "ASN",
+      "approver_group_label": "Procurement Agent",
+      "receipt_label": "Receiving Receipt",
+      "quarantine_loc": "SUBINV-HOLD",
+      "webhook_url": "https://oic.plant.local/hooks/fusion-bpa",
+      "buyer_value_cap_usd": 10000.0,
+      "exec_value_cap_usd": 50000.0,
+      "field_mapping": {
+        "doc_number": "PO_HEADER_NUM",
+        "item_no": "LINE_NUM",
+        "part_number": "ITEM_NUMBER",
+        "open_qty": "OPEN_QUANTITY",
+        "mrp_demand_qty": "DEMAND_QTY",
+        "invoiced_qty": "SHIPPED_QTY",
+        "shipment_id": "SHIPMENT_NUM",
+        "invoice_number": "INVOICE_NUM",
+        "truck_number": "CARRIER_TRUCK"
+      }
+    },
+    "DYNAMICS_365": {
+      "profile_id": "DYNAMICS_365",
+      "display_name": "Microsoft Dynamics 365 F&O",
+      "short_tag": "D365-FO",
+      "adapter_type": "MOCK_ERP",
+      "commitment_label": "Purchase Agreement",
+      "shipment_label": "Arrival Journal",
+      "approver_group_label": "Buyer Group",
+      "receipt_label": "Product Receipt",
+      "quarantine_loc": "WH-QUAR",
+      "webhook_url": "https://flow.plant.local/hooks/d365-pa",
+      "buyer_value_cap_usd": 10000,
+      "exec_value_cap_usd": 50000,
+      "field_mapping": {
+        "doc_number": "PurchaseAgreementId",
+        "item_no": "LineNumber",
+        "part_number": "ItemId",
+        "open_qty": "RemainingQty",
+        "mrp_demand_qty": "PlannedDemandQty",
+        "invoiced_qty": "OrderedQty",
+        "shipment_id": "JournalBatchNumber",
+        "invoice_number": "VendorInvoiceId",
+        "truck_number": "LoadId"
+      }
+    },
+    "GENERIC_WEBHOOK_CSV": {
+      "profile_id": "GENERIC_WEBHOOK_CSV",
+      "display_name": "Generic Webhook / CSV",
+      "short_tag": "GENERIC",
+      "adapter_type": "WEBHOOK_CSV",
+      "commitment_label": "Open Purchase Order",
+      "shipment_label": "Inbound Shipment",
+      "approver_group_label": "Buyer Team",
+      "receipt_label": "Goods Receipt",
+      "quarantine_loc": "HOLD-ZONE",
+      "webhook_url": "https://n8n.plant.local/webhook/gateflow-erp",
+      "buyer_value_cap_usd": 10000.0,
+      "exec_value_cap_usd": 50000.0,
+      "field_mapping": {
+        "doc_number": "doc_number",
+        "item_no": "item_no",
+        "part_number": "part_number",
+        "open_qty": "open_qty",
+        "mrp_demand_qty": "mrp_demand_qty",
+        "invoiced_qty": "invoiced_qty",
+        "shipment_id": "shipment_id",
+        "invoice_number": "invoice_number",
+        "truck_number": "truck_number"
+      }
+    }
+  }
+}
