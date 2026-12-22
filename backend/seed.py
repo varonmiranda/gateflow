@@ -4,6 +4,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from sqlalchemy.orm import Session
 from auth import seed_users
+from rich_seed import seed_rich_demo_state
 from models import (
     ASN,
     AgentIntervention,
@@ -302,6 +303,7 @@ def seed_database(db: Session, force: bool = False) -> None:
     elif db.query(Buyer).count() > 0:
         seed_users(db)
         seed_historical_rollups_if_empty(db)
+        seed_rich_demo_state(db, datetime.now(timezone.utc))
         return
 
     seed_users(db)
@@ -857,8 +859,9 @@ def seed_database(db: Session, force: bool = False) -> None:
             actor="system@gateflow.local",
             action="SYSTEM_SEEDED",
             sap_payload='{"adapter":"MockSAPAdapter","trucks":["TRK-1042","TRK-1045"],"historical_days":14}',
-            sap_response='{"buyers":3,"suppliers":8,"live_asns":12,"historical_asns":75}',
+            sap_response='{"buyers":5,"mrpc_teams":3,"suppliers":8,"live_asns":12,"historical_asns":75}',
             timestamp=now - timedelta(minutes=45),
         )
     )
     db.commit()
+    seed_rich_demo_state(db, now)

@@ -742,8 +742,22 @@ def build_rbac_router(
             .filter(BuyerLeaveSchedule.status.in_(["ACTIVE", "SCHEDULED"]), BuyerLeaveSchedule.start_date <= today_str, BuyerLeaveSchedule.end_date >= today_str)
             .count()
         )
+        line_stop_risk_count = sum(
+            1 for s in sa_map.values() if s.daily_consumption_qty > 0 and (s.plant_stock_qty / s.daily_consumption_qty) < 1.5
+        )
+        open_non_q = (
+            db.query(ExceptionRecord)
+            .filter(ExceptionRecord.status == "OPEN", ExceptionRecord.physically_quarantined == False)  # noqa: E712
+            .all()
+        )
+        detention_exposure = round(
+            sum(max(0.0, max(float(e.elapsed_minutes or 0.0), (now - _as_utc(e.created_at)).total_seconds() / 60.0) - 30.0) * 3.0 for e in open_non_q),
+            2,
+        )
         return {
             "final_escalations": final_escalations,
+            "line_stop_risk_count": line_stop_risk_count,
+            "detention_exposure_usd": detention_exposure,
             "override_reasons": [
                 {"code": "VALUE_CAP_POLICY", "label": "Value Cap Policy"},
                 {"code": "BUYER_UNRESPONSIVE", "label": "Buyer Unresponsive"},
@@ -802,6 +816,34 @@ def build_rbac_router(
             .filter(BuyerLeaveSchedule.status.in_(["ACTIVE", "SCHEDULED"]), BuyerLeaveSchedule.start_date <= today_str, BuyerLeaveSchedule.end_date >= today_str)
             .count()
         )
+        # Rich Department Tile metrics
+        debts_all = db.query(CleanupDebt).all()
+        open_cleanup_debt_count = sum(1 for d in debts_all if d.status == "OPEN")
+        bailout_count = sum(1 for e in all_excs if e.resolved_by_role in ("MRPC", "SC_HEAD", "AUTONOMOUS_AGENT"))
+        bailout_rate_pct = round((bailout_count / max(1, len(all_excs))) * 100.0, 1)
+        resolved_with_time = [e for e in all_excs if e.status in ("EXECUTED", "APPROVED") and e.resolved_at]
+        avg_buyer_sla_mins = round(
+            sum(max(1.0, (_as_utc(e.resolved_at) - _as_utc(e.created_at)).total_seconds() / 60.0) for e in resolved_with_time) / max(1, len(resolved_with_time)),
+            1,
+        ) if resolved_with_time else 11.8
+
+        all_asns_db = db.query(ASN).all()
+        valid_secs = [float(a.processing_seconds) for a in all_asns_db if a.processing_seconds]
+        deo_inv_per_hr = round(3600.0 / max(1.0, (sum(valid_secs) / len(valid_secs)) if valid_secs else 55.0), 1)
+        quarantined_count = sum(1 for a in all_asns_db if a.quarantined)
+        shift_c_share = round(
+            (sum(1 for e in all_excs if e.shift == "SHIFT_C") / max(1, len(all_excs))) * 100.0,
+            1,
+        )
+        hygiene_open_count = db.query(MasterDataHygieneDebt).filter(MasterDataHygieneDebt.status == "OPEN").count()
+        pre_gate_prevented = sum(1 for s in sas if s.open_qty == 0 or (s.plant_stock_qty / max(1.0, s.daily_consumption_qty)) < 2.5)
+        avg_tat_kpi = next((k["value"] for k in sc["kpis"] if k["id"] == "truck_tat"), 38.4)
+        t2_excs = [e for e in all_excs if e.escalation_tier == 2]
+        mrpc_sla_mins = round(
+            sum(max(1.0, float(e.elapsed_minutes or 18.0)) for e in t2_excs) / max(1, len(t2_excs)),
+            1,
+        ) if t2_excs else 14.2
+
         return {
             "macro_kpis": {
                 "line_stop_risk_count": line_stop_count,
@@ -810,14 +852,50 @@ def build_rbac_router(
                 "first_pass_yield_pct": fpy_kpi,
             },
             "department_attribution": [
-                {"department": "Procurement", "minutes": proc_mins, "detail": "Variances, mismatches & buyer SLA delays"},
-                {"department": "MRP Planning", "minutes": mrp_mins, "detail": "No Open Schedule release delays"},
-                {"department": "Logistics & Gate", "minutes": log_mins, "detail": "Dock check-in, verification & yard flow"},
+                {
+                    "scope": "procurement",
+                    "department": "Procurement",
+                    "subtitle": "Buyers & Supplier Compliance",
+                    "minutes": proc_mins,
+                    "detail": "Variances, mismatches & buyer SLA delays",
+                    "metrics": [
+                        {"label": "Bailout Rate", "value": f"{bailout_rate_pct}%"},
+                        {"label": "Avg Buyer SLA", "value": f"{avg_buyer_sla_mins}m"},
+                        {"label": "Cleanup Debt", "value": str(open_cleanup_debt_count)},
+                        {"label": "Detention Attributed", "value": f"${detention_exposure:,.0f}"},
+                    ],
+                },
+                {
+                    "scope": "logistics",
+                    "department": "Logistics & Yard",
+                    "subtitle": "Gate Operations & DEOs",
+                    "minutes": log_mins,
+                    "detail": "Dock check-in, verification & yard flow",
+                    "metrics": [
+                        {"label": "Avg Truck TAT", "value": f"{avg_tat_kpi}m"},
+                        {"label": "DEO Velocity", "value": f"{deo_inv_per_hr} Inv/Hr"},
+                        {"label": "Quarantines", "value": str(quarantined_count)},
+                        {"label": "Shift C Share", "value": f"{shift_c_share}%"},
+                    ],
+                },
+                {
+                    "scope": "mrp",
+                    "department": "MRP & Planning",
+                    "subtitle": "Inventory Runway & Master Data",
+                    "minutes": mrp_mins,
+                    "detail": "No Open Schedule release delays",
+                    "metrics": [
+                        {"label": "Parts < 1.5 DOH", "value": str(line_stop_count)},
+                        {"label": "Pre-Gate Gaps", "value": str(pre_gate_prevented)},
+                        {"label": "Tier 2 Escalation SLA", "value": f"{mrpc_sla_mins}m"},
+                        {"label": "Master Data Debt", "value": str(hygiene_open_count)},
+                    ],
+                },
             ],
             "granularity": sc.get("granularity", "DAILY"),
             "trend_series": sc.get("trend_series", []),
             "agent_interventions_count": len(interventions),
-            "master_data_gaps_count": db.query(MasterDataHygieneDebt).filter(MasterDataHygieneDebt.status == "OPEN").count(),
+            "master_data_gaps_count": hygiene_open_count,
             "active_leave_delegations": active_leaves,
             "inbox": _emails_for_role(db, user),
         }

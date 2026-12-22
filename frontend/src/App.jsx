@@ -24,6 +24,8 @@ import { LoginPage } from './components/LoginPage';
 import { AgentInterventionsView } from './components/AgentInterventionsView';
 import { TeamRoutingView } from './components/TeamRoutingView';
 import { ERPConnectorDrawer } from './components/ERPConnectorDrawer';
+import { KpiDrilldownDrawer } from './components/KpiDrilldownDrawer';
+import { ScopedAnalyticsView } from './components/ScopedAnalyticsView';
 import { SPRING_UI } from './components/MotionPrimitives';
 import {
   BuyerWorkspace,
@@ -47,11 +49,13 @@ const ROLE_NAV = {
   DEO: [
     { id: 'queue', label: 'Gate Queue', icon: ListFilter },
     { id: 'inbox', label: 'Gate Alerts', icon: Mail },
+    { id: 'analytics', label: 'My Gate Analytics', icon: BarChart3 },
   ],
   BUYER: [
     { id: 'decisions', label: 'My Decisions (0–15m)', icon: Sparkles },
     { id: 'pre_gate', label: 'Pre-Gate Gaps', icon: Layers },
     { id: 'cleanup', label: 'My Cleanup Debt', icon: ShieldAlert },
+    { id: 'analytics', label: 'My Performance Analytics', icon: BarChart3 },
     { id: 'inbox', label: 'My Inbox', icon: Mail },
   ],
   MRPC: [
@@ -59,23 +63,27 @@ const ROLE_NAV = {
     { id: 'radar', label: 'Line-Stop Radar', icon: Activity },
     { id: 'scorecard', label: 'Buyer Team Scorecard', icon: Users },
     { id: 'team_routing', label: 'Team & Routing', icon: Layers },
+    { id: 'analytics', label: 'Team Analytics', icon: BarChart3 },
     { id: 'interventions', label: 'Agent Interventions', icon: ShieldAlert },
   ],
   LOGISTICS_MGR: [
     { id: 'yard', label: 'Yard & Detention', icon: Truck },
     { id: 'capacity', label: 'DEO Capacity & Shifts', icon: BarChart3 },
+    { id: 'analytics', label: 'Yard & Gate Analytics', icon: Activity },
     { id: 'inbox', label: 'Gate Alerts', icon: Mail },
   ],
   SC_HEAD: [
     { id: 'final', label: 'Final Escalations (30–45m)', icon: Sparkles },
     { id: 'simulator', label: 'Policy Simulator', icon: Sliders },
     { id: 'autopilot', label: 'Autopilot & Green Channel', icon: Zap },
+    { id: 'analytics', label: 'Supply Chain Analytics', icon: BarChart3 },
     { id: 'interventions', label: 'Agent Interventions', icon: ShieldAlert },
     { id: 'connector', label: 'ERP Connector', icon: Database, actionOnly: true },
   ],
   PLANT_HEAD: [
     { id: 'overview', label: 'Executive Overview', icon: Crown },
-    { id: 'departments', label: 'Department Accountability', icon: BarChart3 },
+    { id: 'departments', label: 'Department Accountability', icon: Users },
+    { id: 'analytics', label: 'Plant Executive Analytics', icon: BarChart3 },
     { id: 'interventions', label: 'Agent Interventions', icon: ShieldAlert },
   ],
 };
@@ -88,8 +96,19 @@ export default function App() {
   const [interventionsData, setInterventionsData] = useState(null);
   const [plantDays, setPlantDays] = useState(14);
   const [connectorOpen, setConnectorOpen] = useState(false);
+  const [drilldown, setDrilldown] = useState({ open: false, data: null, loading: false });
   const [simBusy, setSimBusy] = useState(false);
   const [simToast, setSimToast] = useState(null);
+
+  const openDrilldown = useCallback(async (kpiType, scope = null) => {
+    setDrilldown({ open: true, data: null, loading: true });
+    try {
+      const res = await api.getDrilldown(kpiType, scope);
+      setDrilldown({ open: true, data: res, loading: false });
+    } catch {
+      setDrilldown({ open: true, data: { title: 'Unavailable', items: [] }, loading: false });
+    }
+  }, []);
 
   const [theme, setTheme] = useState(() => {
     try {
@@ -398,24 +417,27 @@ export default function App() {
                 </div>
               )}
 
-              {activeTab === 'interventions' && (user.role === 'MRPC' || user.role === 'SC_HEAD' || user.role === 'PLANT_HEAD') ? (
+              {activeTab === 'analytics' ? (
+                <ScopedAnalyticsView user={user} onOpenDrilldown={openDrilldown} />
+              ) : activeTab === 'interventions' && (user.role === 'MRPC' || user.role === 'SC_HEAD' || user.role === 'PLANT_HEAD') ? (
                 <AgentInterventionsView data={interventionsData} />
               ) : activeTab === 'team_routing' && user.role === 'MRPC' ? (
                 <TeamRoutingView buyers={roleData?.buyers || []} onMutated={loadRoleData} />
               ) : user.role === 'DEO' ? (
                 <DeoWorkspace data={roleData} tab={activeTab} onRefresh={loadRoleData} />
               ) : user.role === 'BUYER' ? (
-                <BuyerWorkspace data={roleData} tab={activeTab} onRefresh={loadRoleData} />
+                <BuyerWorkspace data={roleData} tab={activeTab} onRefresh={loadRoleData} onOpenDrilldown={openDrilldown} />
               ) : user.role === 'MRPC' ? (
-                <MrpcWorkspace data={roleData} tab={activeTab} onRefresh={loadRoleData} />
+                <MrpcWorkspace data={roleData} tab={activeTab} onRefresh={loadRoleData} onOpenDrilldown={openDrilldown} />
               ) : user.role === 'LOGISTICS_MGR' ? (
-                <LogisticsWorkspace data={roleData} tab={activeTab} onRefresh={loadRoleData} />
+                <LogisticsWorkspace data={roleData} tab={activeTab} onRefresh={loadRoleData} onOpenDrilldown={openDrilldown} />
               ) : user.role === 'SC_HEAD' ? (
                 <ScHeadWorkspace
                   data={roleData}
                   tab={activeTab}
                   onRefresh={loadRoleData}
                   onOpenConnector={() => setConnectorOpen(true)}
+                  onOpenDrilldown={openDrilldown}
                 />
               ) : user.role === 'PLANT_HEAD' ? (
                 <PlantHeadWorkspace
@@ -423,11 +445,19 @@ export default function App() {
                   tab={activeTab}
                   days={plantDays}
                   onChangeDays={setPlantDays}
+                  onOpenDrilldown={openDrilldown}
                 />
               ) : null}
             </div>
           </main>
         </div>
+
+        <KpiDrilldownDrawer
+          isOpen={drilldown.open}
+          data={drilldown.data}
+          loading={drilldown.loading}
+          onClose={() => setDrilldown((d) => ({ ...d, open: false }))}
+        />
 
         {/* ERP Connector Drawer strictly scoped to SC_HEAD */}
         {user.role === 'SC_HEAD' && (

@@ -50,6 +50,7 @@ from models import (
 )
 from rbac_routes import build_rbac_router
 from safeguards_routes import build_safeguards_router
+from analytics_scoped import build_analytics_scoped_router
 from regression_worker import train_regression_models
 from seed import seed_database, seed_historical_rollups_if_empty
 from schemas import (
@@ -3502,6 +3503,7 @@ app.include_router(
     )
 )
 app.include_router(build_safeguards_router())
+app.include_router(build_analytics_scoped_router(sc_metrics_fn=get_sc_metrics))
 
 
 # ---------- Single-Container SPA Static Serving ----------

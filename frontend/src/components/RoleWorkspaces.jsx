@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Bell,
   CheckCircle2,
+  ChevronRight,
   Inbox,
   ShieldCheck,
   Truck,
@@ -184,7 +185,7 @@ export function DeoWorkspace({ data, tab, onRefresh }) {
 }
 
 /* ======================== 2. BUYER WORKSPACE ======================== */
-export function BuyerWorkspace({ data, tab, onRefresh }) {
+export function BuyerWorkspace({ data, tab, onRefresh, onOpenDrilldown }) {
   const [busyId, setBusyId] = useState(null);
   const [bounceOpenId, setBounceOpenId] = useState(null);
   const [bounceNote, setBounceNote] = useState('Not assigned to my purchasing group.');
@@ -340,6 +341,53 @@ export function BuyerWorkspace({ data, tab, onRefresh }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('line_stop_risk')}
+          className="gf-card group flex flex-col justify-between p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>My Active Tier 1 Decisions</span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-70 transition-opacity group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+              View details <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="kpi-num mt-1.5 text-[24px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+            {(data.my_decisions || []).length}
+          </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('cleanup_debt')}
+          className="gf-card group flex flex-col justify-between p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Open Cleanup Debt</span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-70 transition-opacity group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+              View details <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="kpi-num mt-1.5 text-[24px] font-semibold" style={{ color: 'var(--err-text)' }}>
+            {(data.cleanup_debt || []).filter((d) => d.status === 'OPEN').length}
+          </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('line_stop_risk')}
+          className="gf-card group flex flex-col justify-between p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Pre-Gate Schedule Gaps</span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-70 transition-opacity group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+              View details <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="kpi-num mt-1.5 text-[24px] font-semibold" style={{ color: 'var(--warn-text)' }}>
+            {(data.pre_gate_gaps || []).length}
+          </div>
+        </button>
+      </div>
       {msg && (
         <div className={`gf-card px-4 py-3 text-[13px] font-medium ${msg.tone === 'ok' ? 'pill-ok' : msg.tone === 'warn' ? 'pill-warn' : 'pill-err'}`}>
           {msg.text}
@@ -459,7 +507,7 @@ export function BuyerWorkspace({ data, tab, onRefresh }) {
 }
 
 /* ======================== 3. MRPC WORKSPACE ======================== */
-export function MrpcWorkspace({ data, tab, onRefresh }) {
+export function MrpcWorkspace({ data, tab, onRefresh, onOpenDrilldown }) {
   const [busyId, setBusyId] = useState(null);
   const [overrideOpenId, setOverrideOpenId] = useState(null);
   const [overrideBuyerEmail, setOverrideBuyerEmail] = useState('k.mehta@plant.local');
@@ -638,6 +686,53 @@ export function MrpcWorkspace({ data, tab, onRefresh }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('line_stop_risk')}
+          className="gf-card group p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Line-Stop Risk (&lt; 1.5 DOH)</span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+              View details <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="kpi-num mt-1.5 text-[24px] font-semibold" style={{ color: 'var(--err-text)' }}>
+            {(data.line_stop_radar || []).length} parts
+          </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('master_data_gaps')}
+          className="gf-card group p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Master Data Hygiene Debt</span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+              View details <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="kpi-num mt-1.5 text-[24px] font-semibold" style={{ color: 'var(--warn-text)' }}>
+            {data.master_data_gaps_count ?? 0}
+          </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('agent_failsafe')}
+          className="gf-card group p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Agent Interventions</span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+              View details <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="kpi-num mt-1.5 text-[24px] font-semibold" style={{ color: 'var(--apple-blue)' }}>
+            {data.agent_interventions_count ?? 0}
+          </div>
+        </button>
+      </div>
       {msg && <div className={`gf-card px-4 py-3 text-[13px] font-medium ${msg.tone === 'ok' ? 'pill-ok' : 'pill-warn'}`}>{msg.text}</div>}
       <AnimatePresence mode="popLayout">
         {(data.escalated_decisions || []).length === 0 ? (
@@ -755,7 +850,7 @@ export function MrpcWorkspace({ data, tab, onRefresh }) {
 }
 
 /* ======================== 4. LOGISTICS MGR WORKSPACE ======================== */
-export function LogisticsWorkspace({ data, tab, onRefresh }) {
+export function LogisticsWorkspace({ data, tab, onRefresh, onOpenDrilldown }) {
   const [busyId, setBusyId] = useState(null);
   const [msg, setMsg] = useState(null);
 
@@ -851,14 +946,32 @@ export function LogisticsWorkspace({ data, tab, onRefresh }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="gf-card p-5">
-          <div className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Active Yard Trucks</div>
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('detention_exposure')}
+          className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Active Yard Trucks</span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+              View details <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
           <div className="kpi-num mt-2 text-[28px] font-semibold" style={{ color: 'var(--text-primary)' }}>{data.telemetry?.active_trucks ?? 0}</div>
-        </div>
-        <div className="gf-card p-5">
-          <div className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Live Detention ($180/hr after 30m)</div>
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('detention_exposure')}
+          className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Live Detention ($180/hr after 30m)</span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+              View details <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
           <div className="kpi-num mt-2 text-[28px] font-semibold" style={{ color: 'var(--err-text)' }}>${(data.telemetry?.total_detention_usd ?? 0).toLocaleString()}</div>
-        </div>
+        </button>
         <div className="gf-card p-5">
           <div className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Configured Hold Zone</div>
           <div className="mono-num mt-2 text-[20px] font-semibold" style={{ color: 'var(--text-primary)' }}>{data.telemetry?.quarantine_loc || 'SLOC-Q001'}</div>
@@ -920,7 +1033,7 @@ export function LogisticsWorkspace({ data, tab, onRefresh }) {
 }
 
 /* ======================== 5. SC HEAD WORKSPACE ======================== */
-export function ScHeadWorkspace({ data, tab, onRefresh, onOpenConnector }) {
+export function ScHeadWorkspace({ data, tab, onRefresh, onOpenConnector, onOpenDrilldown }) {
   const [reasonByExc, setReasonByExc] = useState({});
   const [busyId, setBusyId] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -998,12 +1111,78 @@ export function ScHeadWorkspace({ data, tab, onRefresh, onOpenConnector }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('line_stop_risk')}
+          className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Line-Stop Risk (&lt; 1.5 DOH)</span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+              View details <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: 'var(--err-text)' }}>
+            {data.line_stop_risk_count ?? 0} <span className="text-[13px] font-normal" style={{ color: 'var(--text-muted)' }}>parts</span>
+          </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('detention_exposure')}
+          className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Detention Exposure</span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+              View details <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: 'var(--warn-text)' }}>
+            ${(data.detention_exposure_usd ?? 0).toLocaleString()}
+          </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('agent_failsafe')}
+          className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Agent Interventions</span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+              View details <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: 'var(--apple-blue)' }}>
+            {data.agent_interventions_count ?? 0}
+          </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('master_data_gaps')}
+          className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Master Data Gaps</span>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+              View details <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: 'var(--warn-text)' }}>
+            {data.master_data_gaps_count ?? 0}
+          </div>
+        </button>
+      </div>
       <div className="flex flex-wrap items-center gap-2.5">
-        <span className="pill-warn rounded-full px-3 py-1 text-[12px] font-medium">
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('master_data_gaps')}
+          className="pill-warn rounded-full px-3 py-1 text-[12px] font-medium transition-opacity hover:opacity-85"
+        >
           <TermTooltip termKey="HYGIENE_DEBT" underline={false}>
             Master Data Gaps: {data.master_data_gaps_count ?? 0}
           </TermTooltip>
-        </span>
+        </button>
         <span className="rounded-full px-3 py-1 text-[12px] font-medium" style={{ backgroundColor: 'rgba(0,113,227,0.12)', color: 'var(--apple-blue)' }}>
           <TermTooltip termKey="LEAVE_DELEGATION" underline={false}>
             Active Leave Delegations: {data.active_leave_delegations ?? 0}
@@ -1097,7 +1276,7 @@ export function ScHeadWorkspace({ data, tab, onRefresh, onOpenConnector }) {
 }
 
 /* ======================== 6. PLANT HEAD WORKSPACE ======================== */
-export function PlantHeadWorkspace({ data, tab, days, onChangeDays }) {
+export function PlantHeadWorkspace({ data, tab, days, onChangeDays, onOpenDrilldown }) {
   if (!data) {
     return <div className="gf-card p-12 text-center text-[13px]" style={{ color: 'var(--text-muted)' }}>Loading executive overview…</div>;
   }
@@ -1107,24 +1286,67 @@ export function PlantHeadWorkspace({ data, tab, days, onChangeDays }) {
   const totalDeptMins = Math.max(1, (data.department_attribution || []).reduce((acc, d) => acc + d.minutes, 0));
 
   if (tab === 'departments') {
+    const scopeFallback = (name = '') => {
+      const low = name.toLowerCase();
+      if (low.includes('logistics')) return 'logistics';
+      if (low.includes('mrp')) return 'mrp';
+      return 'procurement';
+    };
     return (
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {(data.department_attribution || []).map((d) => {
           const pct = (d.minutes / totalDeptMins) * 100;
+          const deptScope = d.scope || scopeFallback(d.department);
           return (
-            <div key={d.department} className="gf-card p-6">
-              <div className="flex items-center justify-between">
-                <span className="text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>{d.department}</span>
-                <span className="mono-num text-[12px]" style={{ color: 'var(--text-muted)' }}>{pct.toFixed(1)}%</span>
+            <button
+              key={d.department}
+              type="button"
+              onClick={() => onOpenDrilldown?.('department', deptScope)}
+              className="gf-card group flex flex-col justify-between p-6 text-left transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.99]"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="display-title text-[18px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {d.department}
+                    </div>
+                    <div className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                      {d.subtitle || d.detail}
+                    </div>
+                  </div>
+                  <span className="pill-neutral mono-num rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+                    {pct.toFixed(1)}%
+                  </span>
+                </div>
+
+                <div className="kpi-num mt-4 text-[30px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  {d.minutes.toFixed(0)}{' '}
+                  <span className="text-[13px] font-normal" style={{ color: 'var(--text-muted)' }}>delay min</span>
+                </div>
+
+                <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-segmented)' }}>
+                  <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: 'var(--apple-blue)' }} />
+                </div>
+
+                {Array.isArray(d.metrics) && d.metrics.length > 0 && (
+                  <div className="mt-5 grid grid-cols-2 gap-3 border-t pt-4" style={{ borderColor: 'var(--hairline)' }}>
+                    {d.metrics.map((metric) => (
+                      <div key={metric.label} className="gf-subcard px-3 py-2">
+                        <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{metric.label}</div>
+                        <div className="mono-num mt-0.5 text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                          {metric.value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-              <div className="kpi-num mt-2 text-[30px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                {d.minutes.toFixed(0)} <span className="text-[14px] font-normal" style={{ color: 'var(--text-muted)' }}>min</span>
+
+              <div className="mt-5 flex items-center justify-between border-t pt-3 text-[12.5px] font-medium" style={{ borderColor: 'var(--hairline)', color: 'var(--apple-blue)' }}>
+                <span>Open Department Deep-Dive</span>
+                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-segmented)' }}>
-                <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: 'var(--apple-blue)' }} />
-              </div>
-              <div className="mt-2.5 text-[12.5px]" style={{ color: 'var(--text-secondary)' }}>{d.detail}</div>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -1149,11 +1371,15 @@ export function PlantHeadWorkspace({ data, tab, days, onChangeDays }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2.5">
-        <span className="pill-warn rounded-full px-3 py-1 text-[12px] font-medium">
+        <button
+          type="button"
+          onClick={() => onOpenDrilldown?.('master_data_gaps')}
+          className="pill-warn rounded-full px-3 py-1 text-[12px] font-medium transition-opacity hover:opacity-85"
+        >
           <TermTooltip termKey="HYGIENE_DEBT" underline={false}>
             Master Data Gaps: {data.master_data_gaps_count ?? 0}
           </TermTooltip>
-        </span>
+        </button>
         <span className="rounded-full px-3 py-1 text-[12px] font-medium" style={{ backgroundColor: 'rgba(0,113,227,0.12)', color: 'var(--apple-blue)' }}>
           <TermTooltip termKey="LEAVE_DELEGATION" underline={false}>
             Active Leave Delegations: {data.active_leave_delegations ?? 0}
@@ -1162,15 +1388,25 @@ export function PlantHeadWorkspace({ data, tab, days, onChangeDays }) {
       </div>
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {[
-          { label: 'Line-Stop Risk (< 1.5 DOH)', value: m.line_stop_risk_count ?? 0, tone: 'var(--err-text)' },
-          { label: 'Total Detention Exposure', value: `$${(m.total_detention_exposure_usd ?? 0).toLocaleString()}`, tone: 'var(--warn-text)' },
-          { label: 'Agent Failsafe Rate', value: `${(m.agent_failsafe_rate_pct ?? 0).toFixed(1)}%`, tone: 'var(--apple-blue)' },
-          { label: 'First-Pass Yield', value: `${(m.first_pass_yield_pct ?? 0).toFixed(1)}%`, tone: 'var(--ok-text)' },
+          { label: 'Line-Stop Risk (< 1.5 DOH)', value: `${m.line_stop_risk_count ?? 0} parts`, tone: 'var(--err-text)', kpi: 'line_stop_risk' },
+          { label: 'Total Detention Exposure', value: `$${(m.total_detention_exposure_usd ?? 0).toLocaleString()}`, tone: 'var(--warn-text)', kpi: 'detention_exposure' },
+          { label: 'Agent Failsafe Rate', value: `${(m.agent_failsafe_rate_pct ?? 0).toFixed(1)}%`, tone: 'var(--apple-blue)', kpi: 'agent_failsafe' },
+          { label: 'First-Pass Yield', value: `${(m.first_pass_yield_pct ?? 0).toFixed(1)}%`, tone: 'var(--ok-text)', kpi: 'line_stop_risk' },
         ].map((c) => (
-          <div key={c.label} className="gf-card p-5">
-            <div className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>{c.label}</div>
+          <button
+            key={c.label}
+            type="button"
+            onClick={() => onOpenDrilldown?.(c.kpi)}
+            className="gf-card group p-5 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.99]"
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>{c.label}</span>
+              <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
+                View <ChevronRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
             <div className="kpi-num mt-2 text-[28px] font-semibold" style={{ color: c.tone }}>{c.value}</div>
-          </div>
+          </button>
         ))}
       </div>
 

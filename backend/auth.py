@@ -17,28 +17,70 @@ DEMO_USERS = [
     ("buyer@plant.local", "gateflow123", "S. Rao", "BUYER", "PG-02", "PLT-01"),
     ("k.mehta@plant.local", "gateflow123", "K. Mehta", "BUYER", "PG-01", "PLT-01"),
     ("d.nair@plant.local", "gateflow123", "D. Nair", "BUYER", "PG-03", "PLT-01"),
+    ("p.joshi@plant.local", "gateflow123", "P. Joshi", "BUYER", "PG-04", "PLT-01"),
+    ("m.verma@plant.local", "gateflow123", "M. Verma", "BUYER", "PG-05", "PLT-01"),
     ("mrpc@plant.local", "gateflow123", "A. Deshmukh", "MRPC", None, "PLT-01"),
+    ("r.iyer@plant.local", "gateflow123", "R. Iyer", "MRPC", None, "PLT-01"),
+    ("n.kapoor@plant.local", "gateflow123", "N. Kapoor", "MRPC", None, "PLT-01"),
     ("logistics@plant.local", "gateflow123", "V. Kulkarni", "LOGISTICS_MGR", None, "PLT-01"),
     ("schead@plant.local", "gateflow123", "S. Nair", "SC_HEAD", None, "PLT-01"),
     ("planthead@plant.local", "gateflow123", "M. Vasudevan", "PLANT_HEAD", None, "PLT-01"),
 ]
 
+MRPC_TEAMS = [
+    {
+        "team_id": "MRPC-01",
+        "name": "Powertrain MRP",
+        "lead_name": "A. Deshmukh",
+        "lead_email": "mrpc@plant.local",
+        "purch_groups": ["PG-01", "PG-02"],
+    },
+    {
+        "team_id": "MRPC-02",
+        "name": "Chassis & Suspension MRP",
+        "lead_name": "R. Iyer",
+        "lead_email": "r.iyer@plant.local",
+        "purch_groups": ["PG-03", "PG-04"],
+    },
+    {
+        "team_id": "MRPC-03",
+        "name": "Electrical & Trim MRP",
+        "lead_name": "N. Kapoor",
+        "lead_email": "n.kapoor@plant.local",
+        "purch_groups": ["PG-05"],
+    },
+]
+
+PG_TO_MRPC = {
+    pg: team["team_id"]
+    for team in MRPC_TEAMS
+    for pg in team["purch_groups"]
+}
+
 _PG_TO_DB = {
     "PG-01": "PG1",
     "PG-02": "PG2",
     "PG-03": "PG3",
+    "PG-04": "PG4",
+    "PG-05": "PG5",
     "PG1": "PG1",
     "PG2": "PG2",
     "PG3": "PG3",
+    "PG4": "PG4",
+    "PG5": "PG5",
 }
 
 _PG_TO_DISPLAY = {
     "PG1": "PG-01",
     "PG2": "PG-02",
     "PG3": "PG-03",
+    "PG4": "PG-04",
+    "PG5": "PG-05",
     "PG-01": "PG-01",
     "PG-02": "PG-02",
     "PG-03": "PG-03",
+    "PG-04": "PG-04",
+    "PG-05": "PG-05",
 }
 
 

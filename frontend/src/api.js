@@ -236,6 +236,17 @@ export const api = {
     }),
   getHealth: () => request('/api/health'),
   resetDemoSandbox: () => request('/api/demo/reset', { method: 'POST' }),
+  getDrilldown: (kpiType, scope = null) => {
+    const qs = scope ? `?scope=${encodeURIComponent(scope)}` : '';
+    return request(`/api/drilldown/${encodeURIComponent(kpiType)}${qs}`);
+  },
+  getScopedAnalytics: (role = '', scopeId = '', days = 14) => {
+    const params = new URLSearchParams();
+    if (role) params.set('role', role);
+    if (scopeId) params.set('scope_id', scopeId);
+    params.set('days', String(days));
+    return request(`/api/analytics/scoped?${params.toString()}`);
+  },
   exportHygieneDebtCsv: async () => {
     const headers = authToken ? { Authorization: `Bearer ${authToken}` } : {};
     const res = await fetch(resolveUrl('/api/master-data/hygiene-debt/export'), { headers });
