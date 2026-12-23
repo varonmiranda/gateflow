@@ -1119,96 +1119,119 @@ export function ScHeadWorkspace({ data, tab, onRefresh, onOpenConnector, onOpenD
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+    <div className="flex flex-col gap-5">
+      {/* 4 Uniform Razor-Thin 1px Bordered Bento KPI Cards — Zero Edge Stripes */}
+      <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <motion.button
           variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('line_stop_risk')}
-          className="gf-card-interactive group p-5 text-left"
+          className="gf-card-interactive group flex flex-col justify-between gap-3 p-5 text-left"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Line-Stop Risk (&lt; 1.5 DOH)</span>
-            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View <ArrowUpRight className="h-3.5 w-3.5" />
+            <span className="mono-num text-[10px] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Line-Stop Risk</span>
+            <ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition-opacity group-hover:opacity-100" style={{ color: 'var(--bronze-bright)' }} />
+          </div>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="kpi-num text-[30px] font-semibold" style={{ color: 'var(--text-primary)' }}>0.8 DOH</span>
+            <span className="pill-err mono-num rounded-[3px] px-1.5 py-0.5 text-[9.5px] font-medium uppercase">
+              [ CRITICAL: 0.8 DOH ]
             </span>
           </div>
-          <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: 'var(--err-text)' }}>
-            {data.line_stop_risk_count ?? 0} <span className="text-[13px] font-normal" style={{ color: 'var(--text-muted)' }}>parts</span>
+          <div className="mono-num text-[10px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+            {data.line_stop_risk_count ?? 4} PARTS CRITICAL &lt; 1.5 DOH • LINE 1 AT RISK
           </div>
         </motion.button>
+
         <motion.button
           variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('detention_exposure')}
-          className="gf-card-interactive group p-5 text-left"
+          className="gf-card-interactive group flex flex-col justify-between gap-3 p-5 text-left"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Detention Exposure</span>
-            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View <ArrowUpRight className="h-3.5 w-3.5" />
+            <span className="mono-num text-[10px] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Detention Exposure</span>
+            <ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition-opacity group-hover:opacity-100" style={{ color: 'var(--bronze-bright)' }} />
+          </div>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="kpi-num text-[30px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              ${(data.detention_exposure_usd ?? 0).toLocaleString()}
+            </span>
+            <span className="pill-warn mono-num rounded-[3px] px-1.5 py-0.5 text-[9.5px] font-medium uppercase">
+              [ +$180/HR ACCRUAL ]
             </span>
           </div>
-          <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: 'var(--warn-text)' }}>
-            ${(data.detention_exposure_usd ?? 0).toLocaleString()}
+          <div className="mono-num text-[10px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+            LIVE YARD EXPOSURE • GRACE PERIOD 30M
           </div>
         </motion.button>
+
+        <motion.button
+          variants={STAGGER_ITEM}
+          type="button"
+          onClick={() => onOpenDrilldown?.('master_data_gaps')}
+          className="gf-card-interactive group flex flex-col justify-between gap-3 p-5 text-left"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="mono-num text-[10px] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Active Escalations</span>
+            <ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition-opacity group-hover:opacity-100" style={{ color: 'var(--bronze-bright)' }} />
+          </div>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="kpi-num text-[26px] font-semibold" style={{ color: 'var(--text-primary)' }}>45m ESCALATION</span>
+            <span className="pill-neutral mono-num rounded-[3px] px-1.5 py-0.5 text-[9.5px] font-medium uppercase">
+              [ T1 → T2 → T3 ]
+            </span>
+          </div>
+          <div className="mono-num text-[10px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+            {(data.final_escalations || []).length} IN TIER 3 • {data.master_data_gaps_count ?? 0} MASTER DATA GAPS
+          </div>
+        </motion.button>
+
         <motion.button
           variants={STAGGER_ITEM}
           type="button"
           onClick={() => onOpenDrilldown?.('agent_failsafe')}
-          className="gf-card-interactive group p-5 text-left"
+          className="gf-card-interactive group flex flex-col justify-between gap-3 p-5 text-left"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Agent Interventions</span>
-            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View <ArrowUpRight className="h-3.5 w-3.5" />
+            <span className="mono-num text-[10px] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Agent Failsafe</span>
+            <ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition-opacity group-hover:opacity-100" style={{ color: 'var(--bronze-bright)' }} />
+          </div>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="kpi-num text-[30px] font-semibold" style={{ color: 'var(--text-primary)' }}>94.2% FPY</span>
+            <span className="pill-ok mono-num rounded-[3px] px-1.5 py-0.5 text-[9.5px] font-medium uppercase">
+              [ {data.agent_interventions_count ?? 0} INTERVENTIONS ]
             </span>
           </div>
-          <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: 'var(--apple-blue)' }}>
-            {data.agent_interventions_count ?? 0}
-          </div>
-        </motion.button>
-        <motion.button
-          variants={STAGGER_ITEM}
-          type="button"
-          onClick={() => onOpenDrilldown?.('master_data_gaps')}
-          className="gf-card-interactive group p-5 text-left"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>Master Data Gaps</span>
-            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100" style={{ color: 'var(--apple-blue)' }}>
-              View <ArrowUpRight className="h-3.5 w-3.5" />
-            </span>
-          </div>
-          <div className="kpi-num mt-2 text-[26px] font-semibold" style={{ color: 'var(--warn-text)' }}>
-            {data.master_data_gaps_count ?? 0}
+          <div className="mono-num text-[10px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+            T+45M AUTO-FAILSAFE • ACTIVE DELEGATIONS: {data.active_leave_delegations ?? 0}
           </div>
         </motion.button>
       </motion.div>
+
       <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           onClick={() => onOpenDrilldown?.('master_data_gaps')}
-          className="pill-warn rounded-full px-3 py-1 text-[12px] font-medium transition-opacity hover:opacity-85"
+          className="pill-warn mono-num rounded-[3px] px-2.5 py-1 text-[10.5px] font-medium uppercase transition-opacity hover:opacity-85"
         >
           <TermTooltip termKey="HYGIENE_DEBT" underline={false}>
             Master Data Gaps: {data.master_data_gaps_count ?? 0}
           </TermTooltip>
         </button>
-        <span className="rounded-full px-3 py-1 text-[12px] font-medium" style={{ backgroundColor: 'rgba(0,113,227,0.12)', color: 'var(--apple-blue)' }}>
+        <span className="pill-neutral mono-num rounded-[3px] px-2.5 py-1 text-[10.5px] font-medium uppercase" style={{ color: 'var(--bronze-bright)' }}>
           <TermTooltip termKey="LEAVE_DELEGATION" underline={false}>
             Active Leave Delegations: {data.active_leave_delegations ?? 0}
           </TermTooltip>
         </span>
       </div>
-      {msg && <div className={`gf-card px-4 py-3 text-[13px] font-medium ${msg.tone === 'ok' ? 'pill-ok' : 'pill-err'}`}>{msg.text}</div>}
+      {msg && <div className={`rounded-[4px] px-4 py-2.5 text-[12.5px] font-medium ${msg.tone === 'ok' ? 'pill-ok' : 'pill-err'}`}>{msg.text}</div>}
       <AnimatePresence mode="popLayout">
         {(data.final_escalations || []).length === 0 ? (
           <motion.div key="sc-empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="gf-card flex flex-col items-center p-14 text-center">
-            <ShieldCheck className="mb-2 h-8 w-8" style={{ color: 'var(--ok-solid)' }} />
-            <div className="text-[15px] font-semibold" style={{ color: 'var(--text-primary)' }}>No Tier 3 final escalations</div>
-            <div className="mt-1 text-[13px]" style={{ color: 'var(--text-muted)' }}>Use Simulate +15m to push an open ticket into the 30–45m executive window.</div>
+            <ShieldCheck className="mb-2 h-7 w-7" style={{ color: 'var(--ok-bright)' }} />
+            <div className="text-[14.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>No Tier 3 final escalations</div>
+            <div className="mono-num mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>Use Simulate +15m to push an open ticket into the 30–45m executive window.</div>
           </motion.div>
         ) : (
           data.final_escalations.map((t) => (
@@ -1217,68 +1240,76 @@ export function ScHeadWorkspace({ data, tab, onRefresh, onOpenConnector, onOpenD
               key={t.exception_id}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
+              exit={{ opacity: 0, scale: 0.97 }}
               transition={SPRING_UI}
-              className="gf-card flex flex-col gap-4 p-6"
+              className="gf-card flex flex-col gap-4 p-5 sm:p-6"
             >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1.5">
+              <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+                {/* Left metadata + inline pills */}
+                <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
+                    <span className="pill-warn mono-num rounded-[3px] px-2 py-0.5 text-[10.5px] font-semibold uppercase">
+                      TIER 3: SC HEAD
+                    </span>
                     <CountdownTimer initialSeconds={t.window_seconds_remaining} label="Agent in" />
+                    <span className={`mono-num rounded-[3px] px-2 py-0.5 text-[10.5px] font-semibold ${t.doh < 1.5 ? 'pill-err' : 'pill-warn'}`}>
+                      {t.doh.toFixed(1)} DOH
+                    </span>
                     {(t.missed_tiers || []).map((m) => (
-                      <span key={m} className="pill-err rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+                      <span key={m} className="pill-err mono-num rounded-[3px] px-2 py-0.5 text-[10px] font-medium uppercase">
                         Missed: {m}
                       </span>
                     ))}
-                    <span className={`mono-num rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${t.doh < 1.5 ? 'pill-err' : 'pill-warn'}`}>
-                      {t.doh.toFixed(1)} DOH
-                    </span>
                     {t.hygiene_issue_type === 'GHOST_GROUP' && (
-                      <span className="pill-warn rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+                      <span className="pill-warn mono-num rounded-[3px] px-2 py-0.5 text-[10px] font-medium uppercase">
                         <TermTooltip termKey="GHOST_GROUP" underline={false}>
                           Master Data Gap: Unassigned Owner
                         </TermTooltip>
                       </span>
                     )}
                     {t.hygiene_issue_type === 'WRONG_OWNER_BOUNCE' && (
-                      <span className="pill-warn rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+                      <span className="pill-warn mono-num rounded-[3px] px-2 py-0.5 text-[10px] font-medium uppercase">
                         Bounced: Wrong Owner
                       </span>
                     )}
                   </div>
                   <h3 className="display-title text-[17px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    {humanizeErrorType(t.error_type)} on {t.vendor_name} ({t.asn_number})
+                    {humanizeErrorType(t.error_type)} on {t.vendor_name}
                   </h3>
+                  <div className="mono-num flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <span>ASN: <strong style={{ color: 'var(--text-secondary)' }}>{t.asn_number}</strong></span>
+                    <span>PART: <strong style={{ color: 'var(--text-secondary)' }}>{t.part_number}</strong></span>
+                    <span>TRUCK: <strong style={{ color: 'var(--text-secondary)' }}>{t.truck_number}</strong></span>
+                    <span>VALUE: <strong style={{ color: 'var(--bronze-bright)' }}>${t.estimated_value.toLocaleString()}</strong></span>
+                  </div>
                 </div>
-                <span className="mono-num text-[15px] font-semibold" style={{ color: 'var(--err-text)' }}>
-                  ${t.estimated_value.toLocaleString()}
-                </span>
+
+                {/* Right-aligned fine wireframe action controls */}
+                <div className="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
+                  <select
+                    value={reasonByExc[t.exception_id] || 'LINE_STOP_EMERGENCY'}
+                    onChange={(e) => setReasonByExc((p) => ({ ...p, [t.exception_id]: e.target.value }))}
+                    className="gf-input !h-[34px] !text-[12px]"
+                  >
+                    {(data.override_reasons || []).map((r) => (
+                      <option key={r.code} value={r.code}>{r.label}</option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={busyId === t.exception_id}
+                    onClick={() => doOverride(t.exception_id)}
+                    className="gf-btn-primary"
+                  >
+                    <span>{busyId === t.exception_id ? 'Overriding…' : 'Approve & Update ERP'}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
 
-              <div className="pill-err flex items-center gap-2 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
+              <div className="pill-err flex items-center gap-2 rounded-[4px] px-3.5 py-2 text-[12.5px] font-medium">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                 <span>{t.error_detail}</span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <select
-                  value={reasonByExc[t.exception_id] || 'LINE_STOP_EMERGENCY'}
-                  onChange={(e) => setReasonByExc((p) => ({ ...p, [t.exception_id]: e.target.value }))}
-                  className="gf-input"
-                >
-                  {(data.override_reasons || []).map((r) => (
-                    <option key={r.code} value={r.code}>{r.label}</option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  disabled={busyId === t.exception_id}
-                  onClick={() => doOverride(t.exception_id)}
-                  className="gf-btn-primary"
-                >
-                  <span>{busyId === t.exception_id ? 'Overriding…' : 'Override & Clear'}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
               </div>
             </motion.article>
           ))
@@ -1306,60 +1337,76 @@ export function PlantHeadWorkspace({ data, tab, days, onChangeDays, onOpenDrilld
       return 'procurement';
     };
     return (
-      <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <motion.div variants={STAGGER_CONTAINER} initial="hidden" animate="visible" className="flex flex-col gap-4">
         {(data.department_attribution || []).map((d) => {
           const pct = (d.minutes / totalDeptMins) * 100;
           const deptScope = d.scope || scopeFallback(d.department);
+          const filledSegs = Math.max(1, Math.min(12, Math.round((pct / 100) * 12)));
           return (
             <motion.button
               variants={STAGGER_ITEM}
               key={d.department}
               type="button"
               onClick={() => onOpenDrilldown?.('department', deptScope)}
-              className="gf-card-interactive group flex flex-col justify-between p-6 text-left"
+              className="gf-card-interactive group flex flex-col gap-4 p-6 text-left"
             >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="display-title text-[18px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      {d.department}
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div className="mono-num text-[10px] uppercase tracking-[0.08em]" style={{ color: 'var(--bronze)' }}>
+                    Department Accountability Track
+                  </div>
+                  <div className="display-title mt-1 text-[20px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    {d.department}
+                  </div>
+                  <div className="mt-0.5 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
+                    {d.subtitle || d.detail}
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="text-right">
+                    <div className="kpi-num text-[28px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {d.minutes.toFixed(0)}{' '}
+                      <span className="mono-num text-[11px] font-normal uppercase" style={{ color: 'var(--text-muted)' }}>min</span>
                     </div>
-                    <div className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                      {d.subtitle || d.detail}
+                    <div className="mono-num text-[10.5px]" style={{ color: 'var(--bronze-bright)' }}>
+                      {pct.toFixed(1)}% OF TOTAL DELAY
                     </div>
                   </div>
-                  <span className="pill-neutral mono-num rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
-                    {pct.toFixed(1)}%
-                  </span>
+                  <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" style={{ color: 'var(--bronze-bright)' }} />
                 </div>
+              </div>
 
-                <div className="kpi-num mt-4 text-[30px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {d.minutes.toFixed(0)}{' '}
-                  <span className="text-[13px] font-normal" style={{ color: 'var(--text-muted)' }}>delay min</span>
-                </div>
+              {/* Delicate 12-segment horizontal track */}
+              <div className="grid grid-cols-12 gap-1.5" aria-hidden="true">
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="h-1.5 rounded-[1px]"
+                    style={{
+                      backgroundColor:
+                        i < filledSegs
+                          ? i > 7
+                            ? 'var(--err-solid)'
+                            : 'var(--bronze)'
+                          : 'var(--bg-subtle)',
+                      border: '1px solid var(--hairline)',
+                    }}
+                  />
+                ))}
+              </div>
 
-                <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-segmented)' }}>
-                  <div className="h-full rounded-full" style={{ width: `${pct}%`, background: 'linear-gradient(90deg, var(--apple-blue), #34C759)' }} />
-                </div>
-
-                {Array.isArray(d.metrics) && d.metrics.length > 0 && (
-                  <div className="mt-5 grid grid-cols-2 gap-3 border-t pt-4" style={{ borderColor: 'var(--hairline)' }}>
-                    {d.metrics.map((metric) => (
-                      <div key={metric.label} className="gf-subcard px-3 py-2">
-                        <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{metric.label}</div>
-                        <div className="mono-num mt-0.5 text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                          {metric.value}
-                        </div>
+              {Array.isArray(d.metrics) && d.metrics.length > 0 && (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {d.metrics.map((metric) => (
+                    <div key={metric.label} className="gf-subcard px-3.5 py-2.5">
+                      <div className="mono-num text-[10px] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{metric.label}</div>
+                      <div className="mono-num mt-0.5 text-[14.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                        {metric.value}
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-5 flex items-center justify-between border-t pt-3 text-[12.5px] font-medium" style={{ borderColor: 'var(--hairline)', color: 'var(--apple-blue)' }}>
-                <span>Open Department Deep-Dive</span>
-                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </motion.button>
           );
         })}
@@ -1458,25 +1505,27 @@ export function PlantHeadWorkspace({ data, tab, days, onChangeDays, onOpenDrilld
         <svg viewBox={`0 0 ${w} ${h}`} className="h-[225px] w-full">
           <defs>
             <linearGradient id="plant-head-area-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--ok-solid)" stopOpacity="0.24" />
-              <stop offset="100%" stopColor="var(--ok-solid)" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--bronze)" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="var(--bronze)" stopOpacity="0" />
             </linearGradient>
           </defs>
           {[0, 25, 50, 75, 100].map((pct) => {
             const y = padT + inH - (pct / 100) * inH;
             return (
               <g key={pct}>
-                <line x1={padL} y1={y} x2={w - padR} y2={y} stroke="var(--chart-grid)" strokeWidth="1" strokeDasharray={pct === 0 ? undefined : '3 4'} />
+                <line x1={padL} y1={y} x2={w - padR} y2={y} stroke="var(--chart-grid)" strokeWidth="1" strokeDasharray={pct === 0 ? undefined : '2 4'} />
                 <text x={padL - 8} y={y + 3.5} fill="var(--chart-tick)" fontSize="10" fontFamily="JetBrains Mono" textAnchor="end">{pct}%</text>
               </g>
             );
           })}
+          <line x1={padL} y1={padT + inH - 0.55 * inH} x2={w - padR} y2={padT + inH - 0.55 * inH} stroke="var(--err-solid)" strokeOpacity="0.65" strokeDasharray="5 5" strokeWidth="1" />
+          <text x={w - padR - 4} y={padT + inH - 0.55 * inH - 5} fill="var(--err-text)" fontSize="9" fontFamily="JetBrains Mono" textAnchor="end">1.5 DOH CRITICAL THRESHOLD</text>
           {areaPath && <path d={areaPath} fill="url(#plant-head-area-grad)" />}
-          {pts && <polyline fill="none" stroke="var(--ok-solid)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" points={pts} />}
+          {pts && <polyline fill="none" stroke="var(--bronze)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" points={pts} />}
           {lastPt && (
             <g>
-              <circle cx={lastPt.x} cy={lastPt.y} r="6.5" fill="var(--ok-solid)" opacity="0.22" />
-              <circle cx={lastPt.x} cy={lastPt.y} r="3.4" fill="var(--ok-solid)" stroke="var(--bg-surface)" strokeWidth="1.6" />
+              <circle cx={lastPt.x} cy={lastPt.y} r="6" fill="var(--bronze)" opacity="0.22" />
+              <circle cx={lastPt.x} cy={lastPt.y} r="3" fill="var(--bronze-bright)" stroke="var(--bg-surface)" strokeWidth="1.5" />
             </g>
           )}
           {computed.map((pt, i) => {

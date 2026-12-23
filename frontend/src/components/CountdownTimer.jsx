@@ -3,7 +3,7 @@ import { Clock } from 'lucide-react';
 
 /**
  * Live MM:SS tabular countdown timer for 15-minute escalation windows.
- * Color shifts: Apple Blue (> 7m) -> Amber (3m-7m) -> System Red (<= 3m).
+ * Styled with uniform razor-thin 1px borders and muted Atelier tones.
  */
 export function CountdownTimer({ initialSeconds = 900, label = '' }) {
   const [secs, setSecs] = useState(Math.max(0, Math.round(initialSeconds)));
@@ -22,20 +22,14 @@ export function CountdownTimer({ initialSeconds = 900, label = '' }) {
   const mm = String(Math.floor(secs / 60)).padStart(2, '0');
   const ss = String(secs % 60).padStart(2, '0');
 
-  const tone =
-    secs <= 180
-      ? { bg: 'var(--err-bg)', color: 'var(--err-text)' }
-      : secs <= 420
-      ? { bg: 'var(--warn-bg)', color: 'var(--warn-text)' }
-      : { bg: 'rgba(0, 113, 227, 0.12)', color: 'var(--apple-blue)' };
+  const cls = secs <= 180 ? 'pill-err' : secs <= 420 ? 'pill-warn' : 'pill-neutral';
 
   return (
     <span
-      className="mono-num inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold whitespace-nowrap"
-      style={{ backgroundColor: tone.bg, color: tone.color }}
+      className={`mono-num inline-flex items-center gap-1.5 rounded-[3px] px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${cls}`}
     >
       <Clock className="h-3 w-3 shrink-0" />
-      <span>{label ? `${label} ` : ''}{mm}:{ss}</span>
+      <span>{label ? `${label} ` : ''}{mm}:{ss} remaining</span>
     </span>
   );
 }

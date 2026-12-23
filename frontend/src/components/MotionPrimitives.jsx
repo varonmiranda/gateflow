@@ -38,8 +38,8 @@ export function SegmentedControl({
 
   return (
     <div
-      className={`inline-flex items-center rounded-[10px] ${heightCls} ${className}`}
-      style={{ backgroundColor: 'var(--bg-segmented)' }}
+      className={`inline-flex items-center rounded-[4px] border ${heightCls} ${className}`}
+      style={{ backgroundColor: 'var(--bg-segmented)', borderColor: 'var(--hairline)' }}
       role="tablist"
     >
       {options.map((opt) => {
@@ -51,21 +51,21 @@ export function SegmentedControl({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(opt.value)}
-            className={`relative inline-flex items-center justify-center gap-1.5 rounded-[7px] font-medium whitespace-nowrap transition-colors active:scale-[0.97] ${btnCls} ${
+            className={`relative inline-flex items-center justify-center gap-1.5 rounded-[3px] font-medium whitespace-nowrap transition-colors active:scale-[0.98] ${btnCls} ${
               mono ? 'mono-num' : ''
             }`}
             style={{
-              color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
+              color: active ? 'var(--text-primary)' : 'var(--text-muted)',
             }}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
                 transition={SPRING_UI}
-                className="absolute inset-0 rounded-[7px]"
+                className="absolute inset-0 rounded-[3px] border"
                 style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  boxShadow: 'var(--card-shadow-sm)',
+                  backgroundColor: 'var(--bg-elevated)',
+                  borderColor: 'var(--hairline-strong)',
                 }}
               />
             )}
@@ -147,21 +147,22 @@ export function SpringToggle({
       aria-label={ariaLabel}
       disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
-      className="relative inline-flex shrink-0 cursor-pointer items-center rounded-full p-[2px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
+      className="relative inline-flex shrink-0 cursor-pointer items-center rounded-[3px] border p-[2px] transition-colors duration-150 focus-visible:outline-1 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
       style={{
         width: trackW,
         height: trackH,
-        backgroundColor: checked ? 'var(--ok-solid)' : 'var(--switch-off-bg)',
+        backgroundColor: checked ? 'var(--ok-bg)' : 'var(--bg-subtle)',
+        borderColor: checked ? 'var(--ok-border)' : 'var(--hairline)',
       }}
     >
       <motion.span
         animate={{ x: checked ? travel : 0 }}
         transition={SPRING_SWITCH}
-        className="block rounded-full bg-white"
+        className="block rounded-[2px]"
         style={{
           width: knob,
           height: knob,
-          boxShadow: '0 1px 3px rgba(0,0,0,0.22), 0 0 0 0.5px rgba(0,0,0,0.06)',
+          backgroundColor: checked ? 'var(--bronze-bright)' : 'var(--text-muted)',
         }}
       />
     </button>

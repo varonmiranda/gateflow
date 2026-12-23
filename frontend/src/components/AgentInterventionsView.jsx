@@ -6,9 +6,9 @@ import { SegmentedControl, SPRING_DRAWER, STAGGER_CONTAINER, STAGGER_ITEM } from
 import { humanizeErrorType } from '../utils/format';
 
 const PATH_LABELS = {
-  AUTO_APPROVE_AND_UPDATE_ERP: { label: 'Auto-Approved', pill: 'pill-ok' },
-  AUTO_QUARANTINE_AND_RELEASE_TRUCK: { label: 'Auto-Quarantined', pill: 'pill-warn' },
-  HARD_REJECT_AND_HOLD: { label: 'Hard Rejected', pill: 'pill-err' },
+  AUTO_APPROVE_AND_UPDATE_ERP: { label: 'Path A: Auto-Approved', pill: 'pill-ok' },
+  AUTO_QUARANTINE_AND_RELEASE_TRUCK: { label: 'Path B: Quarantined', pill: 'pill-warn' },
+  HARD_REJECT_AND_HOLD: { label: 'Path C: Hard Rejected', pill: 'pill-err' },
 };
 
 export function AgentInterventionsView({ data }) {
@@ -117,7 +117,7 @@ export function AgentInterventionsView({ data }) {
                         {doh.toFixed(1)} DOH
                       </td>
                       <td className="px-4 whitespace-nowrap">
-                        <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${meta.pill}`}>
+                        <span className={`mono-num inline-flex rounded-[3px] px-2 py-0.5 text-[10.5px] font-medium ${meta.pill}`}>
                           {meta.label}
                         </span>
                       </td>

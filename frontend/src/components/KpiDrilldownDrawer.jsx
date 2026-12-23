@@ -45,18 +45,18 @@ function MiniTrendChart({ points = [], label = 'Trend' }) {
       <svg viewBox={`0 0 ${w} ${h}`} className="h-[92px] w-full">
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--apple-blue)" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="var(--apple-blue)" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--bronze)" stopOpacity="0.26" />
+            <stop offset="100%" stopColor="var(--bronze)" stopOpacity="0" />
           </linearGradient>
         </defs>
         <line x1={padL} y1={padT + inH * 0.5} x2={w - padR} y2={padT + inH * 0.5} stroke="var(--chart-grid)" strokeDasharray="3 4" strokeWidth="1" />
         <line x1={padL} y1={padT + inH} x2={w - padR} y2={padT + inH} stroke="var(--chart-grid)" strokeWidth="1" />
         {areaPath && <path d={areaPath} fill={`url(#${gradId})`} />}
-        <polyline fill="none" stroke="var(--apple-blue)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" points={coords} />
+        <polyline fill="none" stroke="var(--bronze)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={coords} />
         {last && (
           <g>
-            <circle cx={last.x} cy={last.y} r="6" fill="var(--apple-blue)" opacity="0.2" />
-            <circle cx={last.x} cy={last.y} r="3" fill="var(--apple-blue)" stroke="var(--bg-surface)" strokeWidth="1.5" />
+            <circle cx={last.x} cy={last.y} r="5.5" fill="var(--bronze)" opacity="0.22" />
+            <circle cx={last.x} cy={last.y} r="2.8" fill="var(--bronze-bright)" stroke="var(--bg-surface)" strokeWidth="1.5" />
           </g>
         )}
         <text x={padL} y={h - 4} fill="var(--text-muted)" fontSize="9.5" fontFamily="JetBrains Mono">

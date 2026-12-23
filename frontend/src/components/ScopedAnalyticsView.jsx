@@ -50,17 +50,23 @@ function TrendChart({ series = [], title = 'Performance Trend', granularity = 'D
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="display-title text-[15.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>{title}</h3>
-          <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-            First-pass yield across {granularity.toLowerCase()} buckets · Hover chart to inspect points
+          <div className="mono-num text-[10px] uppercase tracking-[0.08em]" style={{ color: 'var(--bronze)' }}>
+            DOH Runway &amp; Yield Trajectory
+          </div>
+          <h3 className="display-title mt-0.5 text-[15.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>{title}</h3>
+          <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            Warm champagne trajectory across {granularity.toLowerCase()} buckets · Hover to inspect
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="pill-neutral mono-num rounded-full px-2.5 py-0.5 text-[11px] font-medium">
+          <span className="pill-err mono-num rounded-[3px] px-2 py-0.5 text-[10px] font-medium uppercase">
+            1.5 DOH Critical Threshold
+          </span>
+          <span className="pill-neutral mono-num rounded-[3px] px-2 py-0.5 text-[10.5px] font-medium">
             Avg {avgFpy}%
           </span>
           {last && (
-            <span className="pill-ok mono-num rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+            <span className="pill-warn mono-num rounded-[3px] px-2 py-0.5 text-[10.5px] font-semibold">
               Latest {last.fpy.toFixed(1)}%
             </span>
           )}
@@ -70,25 +76,25 @@ function TrendChart({ series = [], title = 'Performance Trend', granularity = 'D
       <div className="relative">
         {active && (
           <div
-            className="pointer-events-none absolute top-1 z-10 rounded-[10px] px-3 py-1.5 text-[12px]"
+            className="pointer-events-none absolute top-1 z-10 rounded-[4px] border px-3 py-1.5 text-[11.5px]"
             style={{
               left: `${Math.min(82, Math.max(4, (active.x / w) * 100 - 5))}%`,
               backgroundColor: 'var(--chart-tooltip-bg)',
+              borderColor: 'var(--hairline-strong)',
               backdropFilter: 'blur(12px)',
               WebkitBackdropFilter: 'blur(12px)',
-              boxShadow: 'var(--tip-shadow)',
             }}
           >
-            <div className="mono-num text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{active.label}</div>
-            <div className="mono-num font-semibold" style={{ color: 'var(--ok-text)' }}>{active.fpy.toFixed(1)}% FPY</div>
+            <div className="mono-num text-[10px]" style={{ color: 'var(--text-muted)' }}>{active.label}</div>
+            <div className="mono-num font-semibold" style={{ color: 'var(--bronze-bright)' }}>{active.fpy.toFixed(1)}% FPY</div>
           </div>
         )}
-        <svg viewBox={`0 0 ${w} ${h}`} className="h-[220px] w-full" onMouseLeave={() => setHoverIdx(null)}>
+        <svg viewBox={`0 0 ${w} ${h}`} className="h-[224px] w-full" onMouseLeave={() => setHoverIdx(null)}>
           <defs>
             <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--ok-solid)" stopOpacity="0.24" />
-              <stop offset="85%" stopColor="var(--ok-solid)" stopOpacity="0.02" />
-              <stop offset="100%" stopColor="var(--ok-solid)" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--bronze)" stopOpacity="0.28" />
+              <stop offset="80%" stopColor="var(--bronze)" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="var(--bronze)" stopOpacity="0" />
             </linearGradient>
           </defs>
           {[0, 25, 50, 75, 100].map((pct) => {
@@ -102,25 +108,46 @@ function TrendChart({ series = [], title = 'Performance Trend', granularity = 'D
                   y2={y}
                   stroke="var(--chart-grid)"
                   strokeWidth="1"
-                  strokeDasharray={pct === 0 ? undefined : '3 4'}
+                  strokeDasharray={pct === 0 ? undefined : '2 4'}
                 />
                 <text x={padL - 8} y={y + 3.5} fill="var(--chart-tick)" fontSize="10" fontFamily="JetBrains Mono" textAnchor="end">{pct}%</text>
               </g>
             );
           })}
+          {/* Horizontal dashed muted crimson critical threshold line */}
+          <line
+            x1={padL}
+            y1={padT + inH - 0.55 * inH}
+            x2={w - padR}
+            y2={padT + inH - 0.55 * inH}
+            stroke="var(--err-solid)"
+            strokeOpacity="0.65"
+            strokeDasharray="5 5"
+            strokeWidth="1"
+          />
+          <text
+            x={w - padR - 4}
+            y={padT + inH - 0.55 * inH - 5}
+            fill="var(--err-text)"
+            fontSize="9"
+            fontFamily="JetBrains Mono"
+            textAnchor="end"
+          >
+            1.5 DOH CRITICAL THRESHOLD
+          </text>
           {areaPath && <path d={areaPath} fill={`url(#${gradId})`} />}
-          {pts && <polyline fill="none" stroke="var(--ok-solid)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" points={pts} />}
+          {pts && <polyline fill="none" stroke="var(--bronze)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" points={pts} />}
           {active && (
             <g>
               <line x1={active.x} y1={padT} x2={active.x} y2={padT + inH} stroke="var(--hairline-strong)" strokeDasharray="3 3" strokeWidth="1" />
-              <circle cx={active.x} cy={active.y} r="7" fill="var(--ok-solid)" opacity="0.22" />
-              <circle cx={active.x} cy={active.y} r="3.6" fill="var(--ok-solid)" stroke="var(--bg-surface)" strokeWidth="1.8" />
+              <circle cx={active.x} cy={active.y} r="6.5" fill="var(--bronze)" opacity="0.22" />
+              <circle cx={active.x} cy={active.y} r="3.4" fill="var(--bronze-bright)" stroke="var(--bg-surface)" strokeWidth="1.6" />
             </g>
           )}
           {!active && last && (
             <g>
-              <circle cx={last.x} cy={last.y} r="6.5" fill="var(--ok-solid)" opacity="0.2" />
-              <circle cx={last.x} cy={last.y} r="3.2" fill="var(--ok-solid)" stroke="var(--bg-surface)" strokeWidth="1.6" />
+              <circle cx={last.x} cy={last.y} r="6" fill="var(--bronze)" opacity="0.2" />
+              <circle cx={last.x} cy={last.y} r="3" fill="var(--bronze-bright)" stroke="var(--bg-surface)" strokeWidth="1.5" />
             </g>
           )}
           {computed.map((pt, i) => (

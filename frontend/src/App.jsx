@@ -11,6 +11,7 @@ import {
   LogOut,
   Mail,
   Moon,
+  RotateCcw,
   ShieldAlert,
   Sliders,
   Sparkles,
@@ -37,12 +38,12 @@ import {
 } from './components/RoleWorkspaces';
 
 const ROLE_LABELS = {
-  DEO: 'Data Entry Operator',
-  BUYER: 'Buyer',
-  MRPC: 'MRP Controller',
-  LOGISTICS_MGR: 'Logistics Control Mgr',
-  SC_HEAD: 'Supply Chain Head',
-  PLANT_HEAD: 'Plant Head',
+  DEO: 'DATA ENTRY OPERATOR',
+  BUYER: 'BUYER',
+  MRPC: 'MRP CONTROLLER',
+  LOGISTICS_MGR: 'LOGISTICS CONTROL MGR',
+  SC_HEAD: 'SUPPLY CHAIN HEAD',
+  PLANT_HEAD: 'PLANT HEAD',
 };
 
 const ROLE_NAV = {
@@ -88,6 +89,13 @@ const ROLE_NAV = {
   ],
 };
 
+function formatUtcClock(d) {
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  const ss = String(d.getUTCSeconds()).padStart(2, '0');
+  return `${hh}:${mm}:${ss} UTC`;
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [authChecking, setAuthChecking] = useState(true);
@@ -98,7 +106,32 @@ export default function App() {
   const [connectorOpen, setConnectorOpen] = useState(false);
   const [drilldown, setDrilldown] = useState({ open: false, data: null, loading: false });
   const [simBusy, setSimBusy] = useState(false);
+  const [resetBusy, setResetBusy] = useState(false);
   const [simToast, setSimToast] = useState(null);
+  const [utcNow, setUtcNow] = useState(() => formatUtcClock(new Date()));
+
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem('gateflow-theme-v2');
+      return saved === 'light' || saved === 'dark' ? saved : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('gateflow-theme-v2', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const id = setInterval(() => setUtcNow(formatUtcClock(new Date())), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   const openDrilldown = useCallback(async (kpiType, scope = null) => {
     setDrilldown({ open: true, data: null, loading: true });
@@ -110,25 +143,6 @@ export default function App() {
     }
   }, []);
 
-  const [theme, setTheme] = useState(() => {
-    try {
-      const saved = localStorage.getItem('gateflow-theme');
-      return saved === 'dark' || saved === 'light' ? saved : 'light';
-    } catch {
-      return 'light';
-    }
-  });
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    try {
-      localStorage.setItem('gateflow-theme', theme);
-    } catch {
-      // ignore storage errors
-    }
-  }, [theme]);
-
-  // Restore session on boot
   useEffect(() => {
     const token = getAuthToken();
     if (!token) {
@@ -188,7 +202,6 @@ export default function App() {
     loadRoleData();
   }, [loadRoleData]);
 
-  // Live 15s sync to match backend escalation ticker
   useEffect(() => {
     if (!user) return;
     const id = setInterval(() => loadRoleData(), 15000);
@@ -210,6 +223,7 @@ export default function App() {
     setRoleData(null);
     setInterventionsData(null);
     setConnectorOpen(false);
+    setDrilldown({ open: false, data: null, loading: false });
     setSimToast(null);
   };
 
@@ -232,15 +246,29 @@ export default function App() {
     }
   };
 
-  const toggleTheme = () => setTheme((t) => (t === 'light' ? 'dark' : 'light'));
+  const handleResetDemo = async () => {
+    setResetBusy(true);
+    setSimToast(null);
+    try {
+      const res = await api.resetDemoSandbox();
+      setSimToast(res.message || 'Demo sandbox reset.');
+      await loadRoleData();
+    } catch (err) {
+      setSimToast(err.message);
+    } finally {
+      setResetBusy(false);
+    }
+  };
+
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
   if (authChecking) {
     return (
       <div
-        className="flex h-screen w-screen items-center justify-center text-[13px]"
+        className="mono-num flex h-screen w-screen items-center justify-center text-[12px] uppercase tracking-[0.08em]"
         style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-muted)' }}
       >
-        Loading GateFlow…
+        Initializing GateFlow…
       </div>
     );
   }
@@ -289,30 +317,31 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="gf-ambient-workspace flex h-screen w-screen overflow-hidden">
-        {/* Frosted Role-Isolated Sidebar */}
-        <aside className="gf-sidebar flex w-[252px] shrink-0 flex-col">
+        {/* Compact 240px Fixed Obsidian Command Rail */}
+        <aside className="gf-sidebar flex w-[240px] shrink-0 flex-col">
           <div className="flex h-14 shrink-0 items-center justify-between border-b px-4" style={{ borderColor: 'var(--hairline)' }}>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <span
-                className="flex h-6 w-6 items-center justify-center rounded-[7px] text-[11px] font-bold text-white"
+                className="mono-num flex h-6 w-6 items-center justify-center rounded-[3px] border text-[11px] font-semibold"
                 style={{
-                  background: 'linear-gradient(180deg, #1E8FFF 0%, #0066CC 100%)',
-                  boxShadow: '0 2px 6px rgba(0, 113, 227, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--hairline-strong)',
+                  color: 'var(--bronze-bright)',
                 }}
               >
                 G
               </span>
-              <span className="display-title text-[16px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                GateFlow
-              </span>
-              <span className="pill-neutral rounded-[6px] px-1.5 py-0.5 text-[10.5px] font-semibold">
-                {user.plant_code}
+              <span className="display-title text-[15px] font-semibold tracking-[0.04em]" style={{ color: 'var(--text-primary)' }}>
+                GATEFLOW
               </span>
             </div>
+            <span className="mono-num text-[10px] uppercase tracking-[0.06em]" style={{ color: 'var(--bronze)' }}>
+              {user.plant_code || 'PLANT_01'}
+            </span>
           </div>
 
-          <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-            <div className="px-3 pb-1.5 text-[11px] font-medium uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+          <nav className="flex-1 space-y-0.5 overflow-y-auto px-2.5 py-4">
+            <div className="mono-num px-2.5 pb-2 text-[10px] font-medium uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
               {ROLE_LABELS[user.role] || user.role}
             </div>
             {navItems.map((item) => {
@@ -330,23 +359,29 @@ export default function App() {
                       setActiveTab(item.id);
                     }
                   }}
-                  style={{ color: active ? 'var(--text-primary)' : 'var(--text-secondary)' }}
-                  className="relative flex h-9 w-full items-center justify-between rounded-[9px] px-3 text-[13px] font-medium transition-colors active:scale-[0.98]"
+                  style={{ color: active ? 'var(--text-primary)' : 'var(--text-muted)' }}
+                  className="relative flex h-9 w-full items-center justify-between rounded-[4px] px-2.5 text-[12.5px] font-medium transition-colors hover:text-[var(--text-primary)] active:scale-[0.99]"
                 >
                   {active && (
                     <motion.span
-                      layoutId="rbac-nav-pill"
+                      layoutId="atelier-nav-pill"
                       transition={SPRING_UI}
-                      className="absolute inset-0 rounded-[9px]"
-                      style={{ backgroundColor: 'var(--bg-surface)', boxShadow: 'var(--card-shadow-sm)' }}
+                      className="absolute inset-0 rounded-[4px] border"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--hairline-strong)',
+                      }}
                     />
                   )}
                   <span className="relative z-10 flex min-w-0 items-center gap-2.5">
-                    <Icon className="h-4 w-4 shrink-0" style={{ opacity: active ? 1 : 0.72 }} />
+                    <Icon
+                      className="h-3.5 w-3.5 shrink-0"
+                      style={{ color: active ? 'var(--bronze-bright)' : 'inherit', opacity: active ? 1 : 0.72 }}
+                    />
                     <span className="truncate">{item.label}</span>
                   </span>
                   {badge > 0 && (
-                    <span className="mono-num pill-err relative z-10 ml-2 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold leading-none">
+                    <span className="mono-num pill-err relative z-10 ml-2 rounded-[3px] px-1.5 py-[1px] text-[10px] font-semibold leading-tight">
                       {badge}
                     </span>
                   )}
@@ -355,18 +390,18 @@ export default function App() {
             })}
           </nav>
 
-          {/* Bottom User Profile Footer + Theme + Sign Out */}
+          {/* Bottom Profile + Theme + Sign Out */}
           <div className="space-y-2 border-t p-3" style={{ borderColor: 'var(--hairline)' }}>
-            <div className="gf-subcard flex flex-col gap-0.5 px-3 py-2.5">
+            <div className="gf-subcard flex flex-col gap-0.5 px-3 py-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                <span className="truncate text-[12.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
                   {user.full_name}
                 </span>
-                <span className="pill-neutral rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap">
+                <span className="mono-num rounded-[3px] border px-1.5 py-[1px] text-[9.5px] font-medium whitespace-nowrap" style={{ borderColor: 'var(--hairline)', color: 'var(--bronze-bright)' }}>
                   {user.purch_group || user.role}
                 </span>
               </div>
-              <span className="truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+              <span className="mono-num truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                 {user.email}
               </span>
             </div>
@@ -375,57 +410,82 @@ export default function App() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="gf-btn-secondary !h-8 flex-1 !px-2 !text-[12px]"
+                className="gf-btn-secondary !h-8 flex-1 !px-2 !text-[11px]"
               >
-                {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-                <span>{theme === 'light' ? 'Pro Dark' : 'Light'}</span>
+                {theme === 'dark' ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
+                <span>{theme === 'dark' ? 'Alabaster' : 'Obsidian'}</span>
               </button>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="gf-btn-secondary !h-8 !px-2.5 !text-[12px]"
+                className="gf-btn-secondary !h-8 !px-2.5 !text-[11px]"
               >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Sign Out</span>
+                <LogOut className="h-3 w-3" />
+                <span>Exit</span>
               </button>
             </div>
           </div>
         </aside>
 
-        {/* Main Role Workspace */}
+        {/* Main Command Shell */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <main className="flex-1 overflow-y-auto p-6">
-            <div className="mx-auto flex max-w-[1320px] flex-col gap-5">
-              <header className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h1 className="display-title text-[26px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+          {/* Fixed Executive Top Command Bar */}
+          <header
+            className="flex h-14 shrink-0 flex-wrap items-center justify-between gap-3 border-b px-6"
+            style={{ backgroundColor: 'var(--bg-canvas-deep)', borderColor: 'var(--hairline)' }}
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2.5">
+                  <span className="display-title text-[14px] font-semibold tracking-[0.04em]" style={{ color: 'var(--text-primary)' }}>
                     {currentMeta.label}
-                  </h1>
-                  <p className="mt-0.5 text-[13px]" style={{ color: 'var(--text-secondary)' }}>
-                    {ROLE_LABELS[user.role]}
-                    {user.purch_group ? ` · ${user.purch_group}` : ''} · 45-minute escalation ladder active
-                  </p>
+                  </span>
+                  <span className="mono-num hidden rounded-[3px] border px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.06em] xl:inline-flex xl:items-center xl:gap-1.5" style={{ borderColor: 'var(--ok-border)', color: 'var(--ok-text)', backgroundColor: 'var(--ok-bg)' }}>
+                    <span className="pulse-live h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--ok-bright)' }} />
+                    FAILSAFE ACTIVE • T+45m
+                  </span>
                 </div>
+                <div className="mono-num truncate text-[10px] uppercase tracking-[0.07em]" style={{ color: 'var(--text-muted)' }}>
+                  GF-45M • AUTONOMOUS ESCALATION ENGINE • {user.plant_code || 'PLANT_01'}
+                </div>
+              </div>
+            </div>
 
-                {/* Unobtrusive muted macOS demo clock pill */}
-                <button
-                  type="button"
-                  disabled={simBusy}
-                  onClick={handleSimulate15m}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-medium transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.97] disabled:opacity-50"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    color: 'var(--text-primary)',
-                    boxShadow: 'var(--card-shadow-sm)',
-                  }}
-                >
-                  <Clock className="h-3.5 w-3.5" style={{ color: 'var(--apple-blue)' }} />
-                  <span>{simBusy ? 'Advancing…' : 'Simulate +15m'}</span>
-                </button>
-              </header>
+            <div className="flex items-center gap-2">
+              <span className="mono-num hidden text-[11px] sm:inline" style={{ color: 'var(--text-secondary)' }}>
+                {utcNow}
+              </span>
+              <button
+                type="button"
+                disabled={simBusy}
+                onClick={handleSimulate15m}
+                className="gf-btn-primary !h-8 !px-3 !text-[10.5px]"
+              >
+                <Clock className="h-3 w-3" />
+                <span>{simBusy ? 'Advancing…' : 'Simulate +15m'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={resetBusy}
+                onClick={handleResetDemo}
+                className="gf-btn-secondary !h-8 hidden !px-2.5 !text-[11px] md:inline-flex"
+              >
+                <RotateCcw className={`h-3 w-3 ${resetBusy ? 'animate-spin' : ''}`} />
+                <span>Reset Demo Data</span>
+              </button>
+              <span
+                className="mono-num hidden rounded-[3px] border px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-[0.05em] lg:inline-flex"
+                style={{ borderColor: 'var(--hairline)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-secondary)' }}
+              >
+                {user.full_name} [{ROLE_LABELS[user.role] || user.role}]
+              </span>
+            </div>
+          </header>
 
+          <main className="flex-1 overflow-y-auto p-6">
+            <div className="mx-auto flex max-w-[1360px] flex-col gap-5">
               {simToast && (
-                <div className="gf-card pill-warn px-4 py-3 text-[13px] font-medium">
+                <div className="pill-warn rounded-[4px] px-4 py-2.5 text-[12.5px] font-medium">
                   {simToast}
                 </div>
               )}
@@ -472,7 +532,6 @@ export default function App() {
           onClose={() => setDrilldown((d) => ({ ...d, open: false }))}
         />
 
-        {/* ERP Connector Drawer strictly scoped to SC_HEAD */}
         {user.role === 'SC_HEAD' && (
           <ERPConnectorDrawer
             isOpen={connectorOpen}
